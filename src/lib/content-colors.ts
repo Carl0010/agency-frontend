@@ -5,6 +5,13 @@ export const LABEL_BG: Record<string, string> = {
   blue: 'bg-label-blue', purple: 'bg-label-purple', pink: 'bg-label-pink', brown: 'bg-label-brown',
 };
 
+/** The same label colours as a text colour, for a label drawn as a tag icon (`currentColor`). */
+export const LABEL_TEXT: Record<string, string> = {
+  grey: 'text-label-grey', red: 'text-label-red', orange: 'text-label-orange',
+  yellow: 'text-label-yellow', green: 'text-label-green', teal: 'text-label-teal',
+  blue: 'text-label-blue', purple: 'text-label-purple', pink: 'text-label-pink', brown: 'text-label-brown',
+};
+
 /** Project colours in picker order: two rows of eight, as in Asana. Must match the API's PROJECT_COLORS. */
 export const PROJECT_DOT: Record<string, string> = {
   slate: 'bg-label-grey', red: 'bg-label-red', orange: 'bg-label-orange', amber: 'bg-label-amber',

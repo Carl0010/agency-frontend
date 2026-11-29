@@ -48,13 +48,14 @@ describe('cards on days', () => {
     expect([...days.values()].flat()).toHaveLength(3);
   });
 
-  it('keeps the local time of day when a card moves to another day', () => {
-    expect(moveDueToDay('2026-11-28T12:29:59.000Z', '2026-12-03', 'Asia/Kolkata')).toBe('2026-12-03T12:29:59.000Z');
-    expect(localDateKey(new Date(moveDueToDay('2026-11-28T18:29:59.000Z', '2026-11-25', 'Asia/Kolkata')), 'Asia/Kolkata')).toBe('2026-11-25');
+  it('makes a card due at the end of the day it is dropped on', () => {
+    expect(moveDueToDay('2026-12-03', 'Asia/Kolkata')).toBe('2026-12-03T18:29:59.000Z');
+    expect(localDateKey(new Date(moveDueToDay('2026-11-25', 'Asia/Kolkata')), 'Asia/Kolkata')).toBe('2026-11-25');
   });
 
-  it('uses calendar days across a DST change', () => {
-    // 9:00 in New York before and after clocks go back on Nov 1, 2026.
-    expect(moveDueToDay('2026-10-30T13:00:00.000Z', '2026-11-03', 'America/New_York')).toBe('2026-11-03T14:00:00.000Z');
+  it('uses the local day across a DST change', () => {
+    // Clocks in New York go back on Nov 1, 2026.
+    expect(moveDueToDay('2026-11-03', 'America/New_York')).toBe('2026-11-04T04:59:59.000Z');
+    expect(moveDueToDay('2026-10-30', 'America/New_York')).toBe('2026-10-31T03:59:59.000Z');
   });
 });

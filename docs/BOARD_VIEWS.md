@@ -18,8 +18,8 @@ board's cards on their due days, in the viewer's profile timezone (`src/lib/cale
   for ties; today's date is marked. Done cards stay, struck through; overdue cards carry
   a small Overdue tag. Cards with no due date are counted under the grid, not drawn.
 - A card opens in the drawer like any other view; the card URL carries the view and month.
-- Dragging a card to another day sends `PATCH /cards/:id?project=` with `dueAt` moved to
-  that date at the same local time (calendar days, so DST keeps the clock time).
+- Dragging a card to another day sends `PATCH /cards/:id?project=` with `dueAt` set to
+  the end of that day in the profile timezone (due dates are days, see below).
   Completion is unchanged. The move previews in the shared caches, is restored with a
   toast on failure, and the board refetches. Keyboard: Space lifts, arrows move a day
   (left/right) or a week (up/down), Space drops, Escape cancels.
@@ -84,9 +84,12 @@ The board shows the work and little else; deeper information is one step away.
   card search and **Filters** stay right. On a phone search is an icon that expands
   over the row; Escape clears it. The field keeps its own value and the URL catches
   up, so fast typing never drops characters.
-- **Tiles**: labels as colour bars (named on hover and for screen readers; List and
-  the card details show the names), the title, then one quiet line that appears only
-  when something is set: due date, checklist, comments, files, Also in N, people.
+- **Tiles**: labels as tags (🏷 in the label's colour, named in a tooltip on hover and
+  for screen readers; List and the card details show the names), the title, then one
+  quiet line that appears only when something is set: due date, checklist, comments,
+  files, Also in N, people. On member Kanban tiles the due pill and the avatars are
+  buttons that open the same small due-date and assignee editors as List rows, without
+  opening the card or starting a drag.
   The card reference is in the tile's accessible name and the card details, not
   printed on the tile.
 - **Arrival estimates are opt-in.** Tiles, rows, the project arrival line and
@@ -174,7 +177,7 @@ retain their existing semantic roles.
   available within this view. Under each title, narrow rows show what is set plus
   quiet person and clock icons that open the assignee and due-date editors.
 - List rows keep readable label names beside their coloured dots (Kanban tiles use
-  named colour bars, see above); no colour-only statuses.
+  named label tags, see above); no colour-only statuses.
   Both themes use existing semantic tokens and 44px mobile touch targets.
 - Shared filters apply across groups. Empty lists and groups with no matching
   cards have distinct messages. Hover/focus reveals explicit list/card drag
@@ -264,3 +267,11 @@ table columns; the visible Card column owns the full narrow-table width.
 `e2e/list-header.spec.ts` covers canvas/sidebar separation in both themes, whole
 header pointer dragging, title/menu editing, filtering, keyboard reordering and
 failed reorder recovery. New canvas token pairs are contrast-tested in both themes.
+
+## Due dates are days
+
+Due dates have no time. Every picker (card details, row and tile editors, the calendar,
+Later) picks a day, saved as `dueAt` at 23:59:59 of that day in the person's profile
+timezone (`dueAtForDate` in `src/lib/due.ts`), the instant the API gives Today and Next 7
+days. A card is overdue once its day is over. Cards saved earlier with a time show and edit
+by their day; saving the same day keeps the stored instant.

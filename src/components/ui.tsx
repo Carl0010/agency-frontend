@@ -3,7 +3,7 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react';
 import { AVATAR_COLORS } from '@/lib/content-colors';
 import { Icon, type IconName } from './icon';
-export { LABEL_BG } from '@/lib/content-colors';
+export { LABEL_BG, LABEL_TEXT } from '@/lib/content-colors';
 
 import type { PersonRef } from '@/lib/types';
 
