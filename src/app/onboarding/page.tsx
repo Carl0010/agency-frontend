@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { AuthCardSkeleton, TemplateTilesSkeleton } from '@/components/skeleton';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { TeamPicker } from '@/components/teams/team-picker';
@@ -8,7 +8,7 @@ import { useTeams } from '@/lib/teams';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { AuthCard, FormError } from '@/components/auth-card';
-import { Button, Field, Input, RadioGroup, Select } from '@/components/ui';
+import { Button, ButtonSpinner, Field, Input, RadioGroup, Select } from '@/components/ui';
 import { api, ApiError, errorMessage } from '@/lib/api';
 import { BLANK_START, nameForStart, startDescription } from '@/lib/first-project';
 import { rememberWorkspace } from '@/lib/landing';
@@ -52,7 +52,7 @@ export default function OnboardingPage() {
     setStep((s) => s ?? (ws.setup!.step as Step));
   }, [workspaces.data, ws, router]);
 
-  if (!ws?.setup || step === null) return <LoadingSkeleton variant="form" className="p-4 sm:p-6" />;
+  if (!ws?.setup || step === null) return <AuthCardSkeleton />;
 
   const refresh = async (): Promise<Workspace> => {
     const fresh = await api.get<Workspace>(`/workspaces/${ws.id}`);
@@ -131,8 +131,8 @@ function StepButtons({ busy, label, onSkip, disabled }: { busy: boolean; label: 
       <Button variant="ghost" disabled={busy} onClick={() => void onSkip()}>
         Skip
       </Button>
-      <Button type="submit" disabled={busy || disabled}>
-        {busy ? 'Saving…' : label}
+      <Button type="submit" loading={busy} disabled={disabled}>
+        {label}
       </Button>
     </div>
   );
@@ -455,16 +455,16 @@ function WorkStep({
       {picking ? (
         <div className="space-y-3">
           <p className="text-sm text-secondary-foreground">Pick a starting board. You can rename, move or delete anything afterwards.</p>
-          {templates.isPending ? <LoadingSkeleton variant="form" className="p-4 sm:p-6" /> : null}
+          {templates.isPending ? <div role="status" aria-busy="true"><span className="sr-only">Loading templates</span><TemplateTilesSkeleton /></div> : null}
           <div className="grid gap-3 sm:grid-cols-3">
             {(templates.data?.data ?? []).map((t) => (
-              <button key={t.id} type="button" className={card} disabled={busy !== null} onClick={() => void applyTemplate(t)} aria-label={`Use the ${t.name} template`}>
+              <button key={t.id} type="button" className={card} disabled={busy !== null} aria-busy={busy === t.id || undefined} onClick={() => void applyTemplate(t)} aria-label={`Use the ${t.name} template`}>
                 <span className="font-medium">{t.name}</span>
                 <span className="text-sm text-secondary-foreground">{t.description}</span>
                 <span className="mt-1 text-xs text-muted-foreground">
                   {t.lists.length} lists · {t.cardCount} example cards
                 </span>
-                {busy === t.id ? <span className="text-xs text-primary">Setting up…</span> : null}
+                {busy === t.id ? <span className="mt-1 inline-flex items-center gap-2 text-xs text-primary"><ButtonSpinner className="size-3.5" />Setting up</span> : null}
               </button>
             ))}
           </div>
@@ -474,16 +474,16 @@ function WorkStep({
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-3">
-          <button type="button" className={card} disabled={busy !== null} onClick={() => void importTrello()}>
-            <span className="font-medium">Import from Trello</span>
+          <button type="button" className={card} disabled={busy !== null} aria-busy={busy === 'import' || undefined} onClick={() => void importTrello()}>
+            <span className="flex w-full items-center justify-between gap-2 font-medium">Import from Trello{busy === 'import' ? <ButtonSpinner className="text-primary" /> : null}</span>
             <span className="text-sm text-secondary-foreground">Bring a board over with its lists, cards, checklists and comments.</span>
           </button>
           <button type="button" className={card} disabled={busy !== null} onClick={() => setPicking(true)}>
             <span className="font-medium">Start from a template</span>
             <span className="text-sm text-secondary-foreground">Client onboarding, Design sprint or Website build, with example cards.</span>
           </button>
-          <button type="button" className={card} disabled={busy !== null} onClick={() => void startEmpty()}>
-            <span className="font-medium">Start empty</span>
+          <button type="button" className={card} disabled={busy !== null} aria-busy={busy === 'empty' || undefined} onClick={() => void startEmpty()}>
+            <span className="flex w-full items-center justify-between gap-2 font-medium">Start empty{busy === 'empty' ? <ButtonSpinner className="text-primary" /> : null}</span>
             <span className="text-sm text-secondary-foreground">A clean board with To do, In progress and Done.</span>
           </button>
         </div>

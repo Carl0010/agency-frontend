@@ -1,10 +1,11 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { PeopleRowsSkeleton } from '@/components/skeleton';
 
 import { formText } from '@/lib/form';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useConfirm } from '@/components/confirmation';
 import { FormError } from '@/components/auth-card';
 import { Avatar, Button, Input, Select } from '@/components/ui';
@@ -20,6 +21,7 @@ export function GuestPanel({ projectId, canManage }: { projectId: string; canMan
   const qc = useQueryClient();
   const confirm = useConfirm();
   const guests = useQuery({ queryKey: ['project-guests', projectId], queryFn: () => api.get<Page<ProjectGuest>>(`/projects/${projectId}/guests`) });
+  const [inviting, setInviting] = useState(false);
   const act = useMutation({
     mutationFn: (write: () => Promise<unknown>) => write(),
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['project-guests', projectId] }); await qc.invalidateQueries({ queryKey: ['members'] }); },
@@ -29,14 +31,14 @@ export function GuestPanel({ projectId, canManage }: { projectId: string; canMan
     <p className="text-label text-muted-foreground">Guests see the board and Shared channel, without assignees or the internal channel. Guests never use a seat. Guests in shared teams are managed from that team.</p>
     <FormError message={guests.error ? errorMessage(guests.error) : act.error ? errorMessage(act.error) : null} />
     {guests.error ? <Button variant="secondary" onClick={() => void guests.refetch()}>Retry guests</Button> : null}
-    {guests.isPending ? <LoadingSkeleton label="Loading guests" count={3} className="px-2" /> : null}
+    {guests.isPending ? <PeopleRowsSkeleton label="Loading guests" count={2} email /> : null}
     {canManage && !invitesBlocked ? <form className="flex flex-wrap gap-2" onSubmit={(event) => {
       event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
-      act.mutate(() => api.post(`/projects/${projectId}/guests`, { email: formText(data, 'email'), access: data.get('access') }), { onSuccess: () => form.reset() });
+      setInviting(true); act.mutate(() => api.post(`/projects/${projectId}/guests`, { email: formText(data, 'email'), access: data.get('access') }), { onSuccess: () => form.reset(), onSettled: () => setInviting(false) });
     }}>
       <Input name="email" type="email" required maxLength={254} aria-label="Guest email" placeholder="guest@example.com" className="min-w-0 flex-1" />
       <Select name="access" aria-label="Guest access" defaultValue="comment" className="w-36" options={GUEST_ACCESS} />
-      <Button type="submit" disabled={act.isPending}>Invite guest</Button>
+      <Button type="submit" loading={act.isPending && inviting} disabled={act.isPending}>Invite guest</Button>
     </form> : null}
     <ul className="divide-y divide-border" aria-label="Direct project guests">
       {(guests.data?.data ?? []).map((guest) => <li key={guest.userId} data-testid="guest-row" className="flex flex-wrap items-center gap-2 py-3">

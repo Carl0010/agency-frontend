@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { ImportJobSkeleton } from '@/components/skeleton';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -51,7 +51,7 @@ export default function ImportJobPage() {
     onError: (err) => toast(errorMessage(err)),
   });
 
-  if (job.isPending) return <LoadingSkeleton variant="rows" className="p-4 sm:p-6" />;
+  if (job.isPending) return <ImportJobSkeleton />;
   if (job.error) {
     const missing = job.error instanceof ApiError && job.error.status === 404;
     return (
@@ -115,7 +115,7 @@ export default function ImportJobPage() {
               Open {project.data.name}
             </Link>
           ) : null}
-          <Button variant="secondary" onClick={() => report.mutate()} disabled={report.isPending}>
+          <Button variant="secondary" onClick={() => report.mutate()} loading={report.isPending}>
             Download report.csv
           </Button>
           <Link href={`/w/${ws.id}/import`} className="tap inline-flex items-center px-3 text-sm text-secondary-foreground hover:text-foreground">

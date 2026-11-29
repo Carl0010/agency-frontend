@@ -61,8 +61,8 @@ export default function SignupPage() {
         <Field label="Password" hint="At least 10 characters.">
           <Input name="password" type="password" autoComplete="new-password" required minLength={10} />
         </Field>
-        <Button type="submit" className="w-full" disabled={busy}>
-          {busy ? 'Creating account…' : 'Create account'}
+        <Button type="submit" className="w-full" loading={busy}>
+          Create account
         </Button>
         <GoogleAuthButton label="Sign up with Google" />
       </form>

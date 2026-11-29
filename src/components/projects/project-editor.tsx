@@ -86,7 +86,7 @@ export function ProjectEditor({ project, onClose, onSaved }: {
         </label>)}
       </div></fieldset>
       {!project ? <TeamPicker workspaceId={ws.id} disabled={save.isPending} /> : null}
-      <footer className="flex justify-end gap-2 border-t border-border pt-4 max-sm:sticky max-sm:-bottom-6 max-sm:z-10 max-sm:-mx-5 max-sm:-mb-6 max-sm:bg-surface max-sm:px-5 max-sm:pt-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:[&>*]:flex-1"><Button variant="ghost" disabled={save.isPending} onClick={onClose}>Cancel</Button><Button type="submit" disabled={readOnly || save.isPending || (!project && (teams.isPending || Boolean(teams.error)))}>{save.isPending ? 'Saving…' : project ? 'Save changes' : 'Create project'}</Button></footer>
+      <footer className="flex justify-end gap-2 border-t border-border pt-4 max-sm:sticky max-sm:-bottom-6 max-sm:z-10 max-sm:-mx-5 max-sm:-mb-6 max-sm:bg-surface max-sm:px-5 max-sm:pt-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:[&>*]:flex-1"><Button variant="ghost" disabled={save.isPending} onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending} disabled={readOnly || (!project && (teams.isPending || Boolean(teams.error)))}>{project ? 'Save changes' : 'Create project'}</Button></footer>
     </form>
   </dialog>;
 }

@@ -394,11 +394,20 @@ of replacing one another. Provider teardown dismisses outstanding requests.
 
 ## Loading states
 
-`components/skeleton.tsx` owns the shared loading shapes: board columns/List rows,
-card details, project/team tiles, people rows, settings fields and conversation
-messages. Use the layout closest to the incoming content and reserve its space.
-Keep useful already-loaded content visible during background refetches; skeletons
-are for initial pending queries. Do not add artificial delays to show them.
+`components/skeleton.tsx` owns the loading shapes, and each page has its own, drawn like the page
+it stands in for: the Projects and Teams tables, a team page, the board (Kanban, List, Calendar),
+a channel, Inbox, Members, search results, notification preferences, Billing, an import, the
+guest portal, the invite and setup cards, and the small lists inside sidebars and dialogs. There
+is no generic grid of boxes; a new page gets a skeleton in its own shape. Route loading
+(`app/w/[workspaceId]/loading.tsx` and the project layout) picks the page's skeleton from the
+address (`lib/route-skeleton.ts`). Keep useful already-loaded content visible during background
+refetches; skeletons are for initial pending queries. Do not add artificial delays to show them.
+
+Buttons that call the API take `loading` (`Button` in `components/ui.tsx`): the button is disabled
+and a circular spinner (`ButtonSpinner`, in the text colour) sits over its label, so the button
+keeps its size and its name. Do not swap the label for “Saving…” text. Hand-made buttons use
+`LoadingContent` with `ui-button-loading`, or put `ButtonSpinner` in place of their icon. When
+several buttons share one write, only the pressed one shows the spinner.
 
 App boot and redirects (signed-in root, workspace and portal layouts before the session or
 workspace resolves) have no layout to hold a skeleton, so they show `AppLoader`: the brand

@@ -1,10 +1,11 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { InboxListSkeleton } from '@/components/skeleton';
 
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { useToast } from '@/components/toast';
 import { Icon, type IconName } from '@/components/icon';
 import { Button } from '@/components/ui';
@@ -42,11 +43,16 @@ export default function InboxPage() {
   useUserEvent('notification.created', refresh);
   useUserEvent('notification.read', refresh);
 
+  const [markingAll, setMarkingAll] = useState(false);
   async function markRead(body: { ids: string[] } | { before: string }) {
+    const all = 'before' in body;
+    if (all) setMarkingAll(true);
     try {
       await api.post('/notifications/read', { workspaceId: ws.id, ...body });
     } catch (err) {
       toast(errorMessage(err));
+    } finally {
+      if (all) setMarkingAll(false);
     }
     refresh();
   }
@@ -68,13 +74,13 @@ export default function InboxPage() {
           <Link href={`/w/${ws.id}/me/notifications`} className="tap flex items-center px-2 text-sm text-secondary-foreground hover:underline">
             Preferences
           </Link>
-          <Button variant="secondary" disabled={!unread} onClick={() => void markRead({ before: new Date().toISOString() })}>
+          <Button variant="secondary" loading={markingAll} disabled={!unread} onClick={() => void markRead({ before: new Date().toISOString() })}>
             Mark all read
           </Button>
         </div>
       </div>
       {feed.isPending ? (
-        <LoadingSkeleton variant="rows" className="p-4 sm:p-6" />
+        <InboxListSkeleton />
       ) : feed.error ? (
         <p className="text-secondary-foreground">{errorMessage(feed.error)}</p>
       ) : items.length === 0 ? (
@@ -117,7 +123,7 @@ export default function InboxPage() {
       )}
       {feed.hasNextPage ? (
         <div className="mt-3 text-center">
-          <Button variant="secondary" disabled={feed.isFetchingNextPage} onClick={() => void feed.fetchNextPage()}>
+          <Button variant="secondary" loading={feed.isFetchingNextPage} onClick={() => void feed.fetchNextPage()}>
             Load more
           </Button>
         </div>

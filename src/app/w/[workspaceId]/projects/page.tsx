@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { ProjectsTableSkeleton } from '@/components/skeleton';
 
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -54,7 +54,7 @@ export default function ProjectsPage() {
     </>} />
     <ProjectFilterBar filters={filters} onChange={go} teams={teamChoices} members={memberChoices} peopleLoading={roster.isPending} />
 
-    {projects.isPending ? <LoadingSkeleton variant="rows" label="Loading projects" />
+    {projects.isPending ? <ProjectsTableSkeleton />
       : projects.error ? <div role="alert" className="space-y-3"><p>{errorMessage(projects.error)}</p><Button variant="secondary" onClick={() => void projects.refetch()}>Retry projects</Button></div>
       : rows.length ? <div className="ui-panel overflow-hidden" role="table" aria-label="Projects">
         <div role="row" className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1fr)_8rem_2.75rem] gap-4 border-b border-border bg-subtle px-4 py-2 text-caption font-medium text-muted-foreground sm:grid">

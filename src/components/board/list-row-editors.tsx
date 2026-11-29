@@ -5,6 +5,7 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode, type Syntheti
 import { Icon } from '@/components/icon';
 import { DuePill } from '@/components/due-pill';
 import { Avatar, Button, DatePicker, Input } from '@/components/ui';
+import { PickerRowsSkeleton } from '@/components/skeleton';
 import { useToast } from '@/components/toast';
 import { api, errorMessage } from '@/lib/api';
 import { cardPath, useCardPeople } from '@/lib/cards';
@@ -29,7 +30,7 @@ export function RowAssignees({ card, cardKey, compact = false, tile = false }: {
   </span> : compact ? <span className="inline-flex min-w-6 justify-center text-muted-foreground"><Icon name="person" className="size-4" /><span className="sr-only">Unassigned</span></span> : <span className="text-muted-foreground">Unassigned</span>}>
     {(close) => <>
       <div className="max-h-60 space-y-1 overflow-y-auto p-2">
-        {people.isPending ? <p className="p-2 text-label text-muted-foreground">Loading people…</p> : people.error ? <div role="alert" className="space-y-2 p-2 text-label text-danger-text"><p>{errorMessage(people.error)}</p><Button variant="secondary" size="sm" onClick={() => void people.refetch()}>Retry people</Button></div> : members.length ? members.map((member) => {
+        {people.isPending ? <PickerRowsSkeleton label="Loading people" /> : people.error ? <div role="alert" className="space-y-2 p-2 text-label text-danger-text"><p>{errorMessage(people.error)}</p><Button variant="secondary" size="sm" onClick={() => void people.refetch()}>Retry people</Button></div> : members.length ? members.map((member) => {
           const selected = card.assignees.some((person) => person.id === member.userId);
           return <button key={member.userId} type="button" aria-label={member.name} aria-pressed={selected} disabled={mutation.isPending} onClick={() => void mutation.save(() => selected ? api.del<CardTile>(cardPath(card.id, card.projectId, `/assignees/${member.userId}`)) : api.post<CardTile>(cardPath(card.id, card.projectId, `/assignees/${member.userId}`)))}
             className={`tap flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-1 text-left text-label disabled:opacity-50 ${selected ? 'bg-primary-subtle text-primary-text' : 'hover:bg-hover'}`}>
@@ -60,7 +61,7 @@ export function RowDue({ card, cardKey, now, compact = false, tile = false }: { 
       {mutation.error ? <p role="alert" className="text-caption text-danger-text">{errorMessage(mutation.error)}</p> : null}
       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
         {card.dueAt ? <Button variant="ghost" size="sm" disabled={mutation.isPending} onClick={() => void mutation.save(() => api.patch<CardTile>(cardPath(card.id, card.projectId), { dueAt: null, dueCompletedAt: null })).then((saved) => { if (saved) close(); })}>Remove due date</Button> : null}
-        <Button variant="ghost" size="sm" className="ml-auto" disabled={mutation.isPending} onClick={close}>Cancel</Button><Button type="submit" size="sm" disabled={mutation.isPending}>Save</Button>
+        <Button variant="ghost" size="sm" className="ml-auto" disabled={mutation.isPending} onClick={close}>Cancel</Button><Button type="submit" size="sm" loading={mutation.isPending}>Save</Button>
       </div>
     </form>}
   </RowPopover>;

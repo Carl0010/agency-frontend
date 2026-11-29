@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Icon } from '@/components/icon';
+import { ButtonSpinner } from '@/components/ui';
 import { useToast } from '@/components/toast';
 import { api, errorMessage } from '@/lib/api';
 import type { Page, Project, ProjectStar } from '@/lib/types';
@@ -13,5 +14,5 @@ export function ProjectStarButton({ project }: { project: Project }) {
     qc.setQueryData<Project>(['project', saved.projectId], (item) => item ? { ...item, starredByMe: saved.starredByMe } : item);
     await qc.invalidateQueries({ queryKey: ['projects'] });
   }, onError: (error) => toast(errorMessage(error)) });
-  return <button type="button" className="ui-nav-link tap w-full" disabled={star.isPending} aria-label={`${project.starredByMe ? 'Unstar' : 'Star'} ${project.name}`} onClick={() => star.mutate()}><Icon name="star" /><span>{star.isPending ? 'Saving star…' : project.starredByMe ? 'Unstar project' : 'Star project'}</span></button>;
+  return <button type="button" className="ui-nav-link tap w-full" disabled={star.isPending} aria-busy={star.isPending || undefined} aria-label={`${project.starredByMe ? 'Unstar' : 'Star'} ${project.name}`} onClick={() => star.mutate()}>{star.isPending ? <ButtonSpinner /> : <Icon name="star" />}<span>{project.starredByMe ? 'Unstar project' : 'Star project'}</span></button>;
 }

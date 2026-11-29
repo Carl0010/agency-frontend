@@ -231,6 +231,20 @@ html[data-theme='dark'] { color-scheme: dark; }
 @keyframes skeleton-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .skeleton-shape { animation: none; } }
 
+/* Circular spinner for controls waiting on the API: a faint ring with one bright arc, both in the
+   text colour, so it reads on filled, outline and ghost buttons in either theme. */
+.ui-spinner {
+  display: inline-block; flex: none; width: 1rem; height: 1rem; border-radius: 9999px;
+  border: 2px solid color-mix(in oklab, currentColor 28%, transparent); border-top-color: currentColor;
+  animation: app-loader-spin 0.7s linear infinite;
+}
+/* A loading button keeps its size: the label stays (invisible) and the spinner sits over it. It is
+   disabled but stays at full strength, so it reads as working, not unavailable. */
+.ui-button-loading { position: relative; cursor: progress; }
+.ui-button-loading:disabled { opacity: 1; }
+.ui-button-loading > .ui-button-content { display: inline-flex; align-items: center; gap: inherit; opacity: 0; }
+.ui-button-loading > .ui-button-spinner { position: absolute; inset: 0; margin: auto; }
+
 /* App boot loader: fade in late so fast loads never flash it; the ring spins, or breathes
    when motion is reduced. */
 .app-loader { animation: app-loader-in 200ms var(--ease-ui) 250ms both; }

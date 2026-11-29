@@ -9,15 +9,20 @@ import { errorMessage, request } from '@/lib/api';
 export default function ForgotPage() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
+    setBusy(true);
+    setError(null);
     try {
       await request('POST', '/auth/password/forgot', { body: { email: form.get('email') }, noRetry: true });
       setSent(true);
     } catch (err) {
       setError(errorMessage(err));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -32,7 +37,7 @@ export default function ForgotPage() {
           <Field label="Email">
             <Input name="email" type="email" autoComplete="email" required />
           </Field>
-          <Button type="submit" className="w-full">Send reset link</Button>
+          <Button type="submit" className="w-full" loading={busy}>Send reset link</Button>
         </form>
       )}
     </AuthCard>

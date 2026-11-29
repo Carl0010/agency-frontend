@@ -7,12 +7,18 @@ export { LABEL_BG, LABEL_TEXT } from '@/lib/content-colors';
 
 import type { PersonRef } from '@/lib/types';
 
+/**
+ * `loading` is for a button whose press calls the API: it disables the button and swaps its label for a
+ * circular spinner in the label's place, so the button keeps its size and the label stays readable to
+ * assistive technology (`aria-busy`).
+ */
 export function Button({
-  variant = 'primary', size = 'default', className = '', ...props
+  variant = 'primary', size = 'default', className = '', loading = false, disabled, children, ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   ref?: Ref<HTMLButtonElement>;
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   size?: 'default' | 'sm' | 'icon';
+  loading?: boolean;
 }) {
   const styles = {
     primary: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover active:bg-primary-active',
@@ -22,7 +28,22 @@ export function Button({
   }[variant];
   const sizes = { default: '', sm: 'min-h-8 px-2.5', icon: 'size-9 p-0' }[size];
   const filled = variant === 'primary' || variant === 'danger' ? 'ui-button-filled' : '';
-  return <button type="button" className={`ui-button tap disabled:pointer-events-none ${filled} ${styles} ${sizes} ${className}`} {...props} />;
+  return <button type="button" className={`ui-button tap disabled:pointer-events-none ${filled} ${styles} ${sizes} ${loading ? 'ui-button-loading' : ''} ${className}`}
+    disabled={disabled || loading} aria-busy={loading || undefined} {...props}><LoadingContent loading={loading}>{children}</LoadingContent></button>;
+}
+
+/** A small circular spinner in the text colour, for controls that are waiting on the API. */
+export function ButtonSpinner({ className = '' }: { className?: string }) {
+  return <span aria-hidden="true" data-testid="button-spinner" className={`ui-spinner ${className}`} />;
+}
+
+/**
+ * A button's content while it waits: the label stays in place (invisible, still read out) and a
+ * spinner sits on top of it. For hand-made buttons, add `ui-button-loading` and `aria-busy` to the button.
+ */
+export function LoadingContent({ loading, children }: { loading: boolean; children?: ReactNode }) {
+  if (!loading) return children;
+  return <><span className="ui-button-content">{children}</span><ButtonSpinner className="ui-button-spinner" /></>;
 }
 
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
@@ -124,7 +145,7 @@ export function Avatar({ person, size = 24, plain = false }: { person: Pick<Pers
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return (
     <div role="status" className="flex items-center justify-center gap-3 p-8 text-sm text-muted-foreground">
-      <span aria-hidden="true" className="size-4 shrink-0 animate-spin rounded-full border-2 border-border border-t-primary motion-reduce:animate-none" />
+      <ButtonSpinner className="text-primary" />
       {label}
     </div>
   );

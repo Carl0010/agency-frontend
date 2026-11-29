@@ -60,23 +60,23 @@ export function TrialPill({ ws, onNavigate }: { ws: Workspace; onNavigate?: () =
 
 export function ExportButtons({ ws, variant = 'secondary' }: { ws: Workspace; variant?: 'secondary' | 'ghost' }) {
   const toast = useToast();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'json' | 'csv' | null>(null);
   const get = async (format: 'json' | 'csv') => {
-    setBusy(true);
+    setBusy(format);
     try {
       await download(`/workspaces/${ws.id}/export${format === 'csv' ? '?format=csv' : ''}`, `${ws.slug}-export.${format}`);
     } catch (err) {
       toast(errorMessage(err));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
   return (
     <span className="inline-flex gap-2">
-      <Button variant={variant} disabled={busy} onClick={() => void get('json')}>
+      <Button variant={variant} loading={busy === 'json'} disabled={busy !== null} onClick={() => void get('json')}>
         Export JSON
       </Button>
-      <Button variant={variant} disabled={busy} onClick={() => void get('csv')}>
+      <Button variant={variant} loading={busy === 'csv'} disabled={busy !== null} onClick={() => void get('csv')}>
         Export CSV
       </Button>
     </span>

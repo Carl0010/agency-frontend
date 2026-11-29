@@ -11,15 +11,20 @@ export default function ResetPage() {
   const { token } = useParams<{ token: string }>();
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
+    setBusy(true);
+    setError(null);
     try {
       await request('POST', '/auth/password/reset', { body: { token, password: form.get('password') }, noRetry: true });
       setDone(true);
     } catch (err) {
       setError(errorMessage(err));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -35,7 +40,7 @@ export default function ResetPage() {
           <Field label="New password" hint="At least 10 characters.">
             <Input name="password" type="password" autoComplete="new-password" required minLength={10} />
           </Field>
-          <Button type="submit" className="w-full">Set password</Button>
+          <Button type="submit" className="w-full" loading={busy}>Set password</Button>
         </form>
       )}
     </AuthCard>

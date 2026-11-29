@@ -1,5 +1,8 @@
-import { LoadingSkeleton } from '@/components/skeleton';
+'use client';
 
+import { WorkspaceRouteSkeleton } from '@/components/route-skeleton';
+
+/** While a workspace page loads, show a skeleton in that page's own shape. */
 export default function WorkspaceLoading() {
-  return <LoadingSkeleton variant="cards" label="Loading workspace" className="p-4 sm:p-6" />;
+  return <WorkspaceRouteSkeleton />;
 }

@@ -6,6 +6,7 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import { FormError } from '@/components/auth-card';
 import { ImportPreviewScreen, type ImportTarget } from '@/components/import/preview';
 import { Button, Spinner } from '@/components/ui';
+import { TrelloBoardsSkeleton } from '@/components/skeleton';
 import { api, errorMessage } from '@/lib/api';
 import { memberMap, readTrelloReturn, type MemberChoices } from '@/lib/import';
 import type { ImportJob, ImportPreview, Page, TrelloBoardSummary } from '@/lib/types';
@@ -128,7 +129,7 @@ export default function ImportPage() {
             <p className="mb-3 mt-1 text-sm text-secondary-foreground">
               Read-only access. Brings comments with their authors and dates, and copies uploaded files.
             </p>
-            <Button onClick={() => connect.mutate()} disabled={connect.isPending}>
+            <Button onClick={() => connect.mutate()} loading={connect.isPending}>
               Connect Trello
             </Button>
           </section>
@@ -157,7 +158,7 @@ function BoardPicker({ workspaceId, token, onPick, onDisconnect }: { workspaceId
         </button>
       </div>
       {boards.isPending ? (
-        <Spinner label="Loading your Trello boards…" />
+        <TrelloBoardsSkeleton />
       ) : boards.error ? (
         <div className="space-y-2">
           <FormError message={errorMessage(boards.error)} />

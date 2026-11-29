@@ -16,7 +16,7 @@ import { DuePill } from '@/components/due-pill';
 import { Icon } from '@/components/icon';
 import { BoardSkeleton } from '@/components/skeleton';
 import { useToast } from '@/components/toast';
-import { Button, Switch } from '@/components/ui';
+import { Button, ButtonSpinner, Switch } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { cardPath, cardRef } from '@/lib/cards';
 import { PROJECT_DOT } from '@/lib/content-colors';
@@ -343,8 +343,8 @@ function Row({ card, now, href, selected, disabled, readOnly, busy, onToggle }: 
 
 function AddSection({ onAdd, layout }: { onAdd: () => Promise<void>; layout: 'kanban' | 'list' }) {
   const [busy, setBusy] = useState(false);
-  return <button type="button" disabled={busy} aria-busy={busy} data-testid="add-section" onClick={() => { setBusy(true); void onAdd().finally(() => setBusy(false)); }}
+  return <button type="button" disabled={busy} aria-busy={busy || undefined} data-testid="add-section" onClick={() => { setBusy(true); void onAdd().finally(() => setBusy(false)); }}
     className={`tap ${layout === 'kanban' ? 'flex w-[85vw] max-w-80 snap-center sm:w-80' : 'flex w-full'} h-15 shrink-0 items-center gap-2 rounded-xl border border-dashed border-border-hover px-4 text-left text-sm font-medium text-secondary-foreground hover:bg-hover active:bg-muted disabled:pointer-events-none disabled:opacity-50`}>
-    <Icon name="plus" />{busy ? 'Adding section…' : 'Add section'}
+    {busy ? <ButtonSpinner /> : <Icon name="plus" />}Add section
   </button>;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { ChatSkeleton } from '@/components/skeleton';
 
 import { useQuery } from '@tanstack/react-query';
 import { ProjectActions } from '@/components/project-chrome';
@@ -18,7 +18,7 @@ export function ChannelScreen({ projectId, kind }: { projectId: string; kind: Ch
   const ws = useWorkspace();
   const project = useQuery({ queryKey: ['project', projectId], queryFn: () => api.get<Project>(`/projects/${projectId}`) });
 
-  if (project.isPending) return <LoadingSkeleton variant="messages" className="p-4 sm:p-6" />;
+  if (project.isPending) return <ChatSkeleton />;
   if (project.error) return <ProjectError error={project.error} retry={() => void project.refetch()} />;
 
   return (

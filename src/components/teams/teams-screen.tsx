@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { TeamsTableSkeleton } from '@/components/skeleton';
 
 import { formText } from '@/lib/form';
 
@@ -34,10 +34,10 @@ export function TeamsScreen() {
     {!readOnly ? <form className="mb-6 flex flex-wrap gap-2 rounded-xl border border-border bg-surface p-4" onSubmit={(event) => {
       event.preventDefault(); const form = event.currentTarget; const values = new FormData(form);
       create.mutate(() => api.post<TeamDetail>(`/workspaces/${ws.id}/teams`, { name: formText(values, 'name') }), { onSuccess: () => form.reset() });
-    }}><Input name="name" required minLength={1} maxLength={80} aria-label="Team name" placeholder="Team name" className="min-w-0 flex-1" /><Button type="submit" disabled={create.isPending}>Create team</Button></form> : null}
+    }}><Input name="name" required minLength={1} maxLength={80} aria-label="Team name" placeholder="Team name" className="min-w-0 flex-1" /><Button type="submit" loading={create.isPending}>Create team</Button></form> : null}
     <FormError message={create.error ? errorMessage(create.error) : teams.error ? errorMessage(teams.error) : null} />
     {teams.error ? <Button variant="secondary" onClick={() => void teams.refetch()}>Retry teams</Button> : null}
-    {teams.isPending ? <LoadingSkeleton variant="rows" label="Loading teams" /> : teams.data?.data.length ? <TeamsList teams={teams.data.data} hrefFor={(team) => `/w/${ws.id}/settings/teams/${team.id}`}
+    {teams.isPending ? <TeamsTableSkeleton /> : teams.data?.data.length ? <TeamsList teams={teams.data.data} hrefFor={(team) => `/w/${ws.id}/settings/teams/${team.id}`}
       actions={<label className="tap flex items-center gap-2 text-label"><input type="checkbox" checked={archived} onChange={(event) => setArchived(event.target.checked)} />Include archived teams</label>} />
       : !teams.error ? <EmptyState title="No teams yet" description="Create a team, add people, and share projects with it." icon="people" /> : null}
   </main>;

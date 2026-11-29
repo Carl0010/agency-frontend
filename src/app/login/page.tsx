@@ -60,8 +60,8 @@ function LoginForm() {
         <Field label="Password">
           <Input name="password" type="password" autoComplete="current-password" required />
         </Field>
-        <Button type="submit" className="w-full" disabled={busy}>
-          {busy ? 'Logging in…' : 'Log in'}
+        <Button type="submit" className="w-full" loading={busy}>
+          Log in
         </Button>
         <GoogleAuthButton label="Sign in with Google" next={next} />
         <div className="text-sm">

@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { PortalBoardSkeleton } from '@/components/skeleton';
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -37,7 +37,7 @@ export function PortalBoard({ project }: { project: PortalProject }) {
   useProjectRealtime(project.id);
   const now = useGroupingClock(board.data, user?.timezone ?? 'UTC');
 
-  if (board.isPending) return <LoadingSkeleton variant="cards" className="p-4 sm:p-6" />;
+  if (board.isPending) return <PortalBoardSkeleton />;
   if (board.error) return <p className="p-8 text-center text-secondary-foreground">{errorMessage(board.error)}</p>;
   const lists = grouping === 'due' ? boardGroups(board.data, 'due', [], now, user?.timezone ?? 'UTC') : board.data.lists;
   const tile = (c: CardTile): CardTile => ({ ...c, assignees: [] });

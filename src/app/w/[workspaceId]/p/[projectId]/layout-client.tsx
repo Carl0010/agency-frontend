@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { WorkspaceRouteSkeleton } from '@/components/route-skeleton';
 
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
@@ -16,7 +16,7 @@ import { useWorkspace } from '@/lib/workspace';
 export default function ProjectLayout({ children }: { children: ReactNode }) {
   const { projectId, cardId } = useParams<{ projectId: string; cardId?: string }>();
   const project = useQuery({ queryKey: ['project', projectId], queryFn: ({ signal }) => api.get<Project>(`/projects/${projectId}`, signal) });
-  if (project.isPending) return <LoadingSkeleton variant="cards" className="p-4 sm:p-6" />;
+  if (project.isPending) return <WorkspaceRouteSkeleton />;
   if (project.error) {
     const error = <ProjectError error={project.error} retry={() => void project.refetch()} />;
     // A card can be in several projects: a link into one the person cannot see opens it in one they can.
@@ -36,5 +36,5 @@ function CardElsewhere({ cardId, projectId, fallback }: { cardId: string; projec
     if (shownProject && shownBoard && shownProject !== projectId) router.replace(cardUrl(ws.id, { projectId: shownProject, boardId: shownBoard }, cardId, window.location.search));
   }, [shownProject, shownBoard, projectId, cardId, ws.id, router]);
   if (card.error || (card.data && card.data.projectId === projectId)) return fallback;
-  return <LoadingSkeleton variant="cards" className="p-4 sm:p-6" />;
+  return <WorkspaceRouteSkeleton />;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { PortalCardSkeleton } from '@/components/skeleton';
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -37,7 +37,7 @@ export function PortalCard({ project, cardId }: { project: PortalProject; cardId
       ← Board
     </Link>
   );
-  if (card.isPending) return <LoadingSkeleton variant="form" className="p-4 sm:p-6" />;
+  if (card.isPending) return <PortalCardSkeleton />;
   if (card.error) {
     return (
       <div className="p-8 text-center text-secondary-foreground">
