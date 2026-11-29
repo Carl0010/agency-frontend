@@ -9,7 +9,7 @@ import { useWriteAvailability } from '@/components/billing/billing-notices';
 import { useConfirm } from '@/components/confirmation';
 import { ProjectIcon } from '@/components/projects/project-icon';
 import { useToast } from '@/components/toast';
-import { Badge, Button, Field, Select } from '@/components/ui';
+import { Button, Field, Select } from '@/components/ui';
 import { Dialog, DialogActions } from '@/components/ui-dialog';
 import { api, ApiError, errorMessage } from '@/lib/api';
 import { removeFromList } from '@/lib/board-state';
@@ -29,8 +29,9 @@ function refreshAfterPlacement(qc: QueryClient, cardId: string, tile: CardTile) 
 
 /**
  * The projects a card is in that the viewer can see, home first (docs/CARD_PLACEMENTS.md in the API
- * repository). Each opens the same card in that project; the home owns the card's number, and any
- * other placement can become the home or be removed. Agency only.
+ * repository). One box per project: its icon and name (opening the same card there) and the list the
+ * card sits in on that project's board, changed right in the box. Any project but the home can become
+ * the home or be removed. Agency only.
  */
 export function CardPlacements({ card }: { card: CardDetail }) {
   const ws = useWorkspace();
@@ -78,32 +79,50 @@ export function CardPlacements({ card }: { card: CardDetail }) {
     await run(placement, () => api.put<CardTile>(cardPath(card.id, card.projectId, '/home'), { projectId: placement.projectId }), () => toast(`${placement.projectName} is now the card's home. Its number changed.`, 'info'));
   }
 
+  /** A move on one project's board leaves the card's other projects where they are. */
+  async function move(placement: CardPlacement, listId: string) {
+    if (listId === placement.listId) return;
+    await run(placement, () => api.patch<CardTile>(cardPath(card.id, placement.projectId, '/move'), { listId, beforeCardId: null }));
+  }
+
   if (!placements.length) return null;
   return (
-    <ul aria-label="Projects this card is in" className="space-y-1" data-testid="card-placements">
+    <ul aria-label="Projects this card is in" className="space-y-1.5" data-testid="card-placements">
       {placements.map((placement) => {
         const current = placement.projectId === card.projectId;
+        const busy = pending !== null;
         return (
-          <li key={placement.projectId} data-testid="card-placement" data-project-id={placement.projectId} className={`flex flex-wrap items-center gap-2 rounded-md border px-2 py-1.5 ${current ? 'border-primary-border bg-primary-subtle' : 'border-border bg-surface'}`}>
-            <Link href={cardUrl(ws.id, placement, card.id, search)} scroll={false} aria-current={current ? 'page' : undefined} className="tap flex min-w-0 flex-1 items-center gap-2 rounded-md text-label hover:text-primary">
+          <li key={placement.projectId} data-testid="card-placement" data-project-id={placement.projectId}
+            className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 rounded-lg border px-2.5 py-2 ${current ? 'border-primary-border bg-primary-subtle' : 'border-border bg-surface'}`}>
+            <Link href={cardUrl(ws.id, placement, card.id, search)} scroll={false} aria-current={current ? 'page' : undefined} tabIndex={-1} aria-hidden="true" className="row-span-2 self-start">
               <ProjectIcon project={{ color: placement.projectColor, icon: placement.projectIcon }} />
-              <span className="min-w-0">
-                <span className="block truncate font-medium">{placement.projectName}</span>
-                <span className="block truncate text-caption text-muted-foreground">{placement.listName}</span>
-              </span>
             </Link>
-            {placement.isHome ? (
-              <Badge title="The home project owns the card's number">Home</Badge>
-            ) : (
-              <span className="flex shrink-0 gap-1">
-                {seesHome ? <Button variant="ghost" size="sm" disabled={readOnly || pending !== null} aria-label={`Make ${placement.projectName} the home`} onClick={() => void makeHome(placement)}>Make home</Button> : null}
-                <Button variant="ghost" size="sm" disabled={readOnly || pending !== null} aria-label={`Remove from ${placement.projectName}`} onClick={() => void remove(placement)}>Remove</Button>
-              </span>
-            )}
+            <div className="flex min-h-7 min-w-0 items-center gap-1">
+              <Link href={cardUrl(ws.id, placement, card.id, search)} scroll={false} aria-current={current ? 'page' : undefined} className="tap min-w-0 flex-1 truncate rounded-md text-label font-medium hover:text-primary">
+                {placement.projectName}
+              </Link>
+              {placement.isHome ? null : (
+                <span className="flex shrink-0 gap-0.5">
+                  {seesHome ? <Button variant="ghost" size="sm" disabled={readOnly || busy} aria-label={`Make ${placement.projectName} the home`} title="Give the card this project's number" onClick={() => void makeHome(placement)}>Make home</Button> : null}
+                  <Button variant="ghost" size="sm" disabled={readOnly || busy} aria-label={`Remove from ${placement.projectName}`} onClick={() => void remove(placement)}>Remove</Button>
+                </span>
+              )}
+            </div>
+            <PlacementList placement={placement} disabled={readOnly || busy || Boolean(card.archivedAt)} onMove={(listId) => void move(placement, listId)} />
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/** The list the card sits in on one project's board; picking another moves it there, on that board only. */
+function PlacementList({ placement, disabled, onMove }: { placement: CardPlacement; disabled: boolean; onMove: (listId: string) => void }) {
+  const board = useQuery({ queryKey: ['board', placement.boardId], queryFn: () => api.get<Board>(`/boards/${placement.boardId}`) });
+  const lists = board.data?.lists ?? [{ id: placement.listId, name: placement.listName }];
+  return (
+    <Select value={placement.listId} aria-label={`List in ${placement.projectName}`} size="sm" disabled={disabled} onChange={onMove} className="w-full max-w-64"
+      options={lists.map((l) => ({ value: l.id, label: l.name }))} />
   );
 }
 

@@ -73,7 +73,7 @@ test('card drawer leaves the board usable, switches cards safely and retains fil
   await page.context().close();
 });
 
-test('mobile card drawer fits the work area and returns focus to the card', async ({ browser }, info) => {
+test('mobile card opens full screen, has no full-page toggle and returns focus to the card', async ({ browser }, info) => {
   const { page } = await signupToBoard(browser, { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
   await addCard(page, 'Review the new client onboarding flow');
   const tile = list(page, 'To do').getByTestId('card-tile');
@@ -82,6 +82,9 @@ test('mobile card drawer fits the work area and returns focus to the card', asyn
   await expect(drawer.getByTestId('card-title')).toBeVisible();
   await expect(page.locator('#board-view')).toBeHidden();
   await expect(drawer.getByRole('button', { name: 'Focus board' })).toBeHidden();
+  await expect(drawer.getByRole('link', { name: 'Open card as full page' })).toBeHidden();
+  // Full screen: over the app bar too, edge to edge.
+  await expect.poll(async () => { const box = await drawer.boundingBox(); return box && [box.x, box.y, box.width, box.height].map(Math.round).join(','); }).toBe('0,0,375,812');
   expect(await drawer.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath('card-drawer-mobile.png'), fullPage: true, style: 'nextjs-portal { visibility: hidden; }' });
