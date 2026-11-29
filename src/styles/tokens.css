@@ -107,6 +107,9 @@
   /* Floating layers carry a 1px hairline so a menu over a white dialog keeps its edge. */
   --shadow-lg: 0 12px 32px -8px rgb(15 18 24 / 0.2), 0 2px 6px -2px rgb(15 18 24 / 0.08), 0 0 0 1px rgb(15 18 24 / 0.06);
   --shadow-xl: 0 24px 60px -16px rgb(15 18 24 / 0.28), 0 0 0 1px rgb(15 18 24 / 0.06);
+  /* The small label under each module rail icon; the rail is 56px wide. */
+  --text-rail: 0.6875rem;
+  --text-rail--line-height: 0.875rem;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1rem;
   --text-label: 0.8125rem;

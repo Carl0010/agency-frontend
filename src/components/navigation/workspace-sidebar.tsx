@@ -18,7 +18,7 @@ import type { Channel, Project, Team } from '@/lib/types';
 import { orderByRecent, useRecentProjects } from '@/lib/recent-projects';
 import { useWorkspace } from '@/lib/workspace';
 import { AccountMenu } from '@/components/account-menu';
-import { MODULE_LABELS, MY_TASKS_PATH, PERSONAL_SETTINGS_PATH, TEAMS_PATH, type WorkspaceModule } from './workspace-modules';
+import { isMyTasksPath, MODULE_LABELS, MY_TASKS_PATH, PERSONAL_SETTINGS_PATH, TEAMS_PATH, type WorkspaceModule } from './workspace-modules';
 
 function UnreadDot({ label }: { label: string }) {
   return <span role="img" aria-label={label} data-testid="unread-dot" className="inline-block size-2 shrink-0 rounded-full bg-primary" />;
@@ -79,10 +79,6 @@ export function WorkspaceSidebar({ data, projectId, activeModule, onNavigate, on
           <p className="mb-2 px-2.5 text-caption font-medium text-muted-foreground">Organization</p>
           {organization.map((item) => <Link key={item.path} href={base + item.path} onClick={onNavigate} aria-current={pathname.startsWith(base + item.path) ? 'page' : undefined} className="ui-nav-link tap"><Icon name={item.icon} />{item.label}</Link>)}
         </nav> : null}
-        {activeModule === 'my-tasks' ? <nav aria-label="My tasks navigation" className="space-y-1">
-          <Link href={base + MY_TASKS_PATH} onClick={onNavigate} aria-current="page" className="ui-nav-link tap"><Icon name="check" />My tasks</Link>
-          <p className="px-2.5 pt-4 text-caption leading-5 text-muted-foreground">Cards assigned to you in every project, in sections you arrange. Only you see this board.</p>
-        </nav> : null}
         {activeModule === 'inbox' ? <nav aria-label="Inbox navigation" className="space-y-1">
           <p className="mb-2 px-2.5 text-caption font-medium text-muted-foreground">Activity</p>
           <Link href={`${base}/inbox`} onClick={onNavigate} aria-current="page" className="ui-nav-link tap"><Icon name="inbox" />All notifications</Link>
@@ -113,7 +109,7 @@ export function WorkspaceSidebar({ data, projectId, activeModule, onNavigate, on
 
 
 /**
- * The Projects module, like Asana's: your starred projects, then the rest by when you last opened
+ * The Projects module, like Asana's: My tasks, then your starred projects, then the rest by when you last opened
  * them in this browser. Only projects; a project's board and channels are tabs in its own header.
  */
 function ProjectsNav({ data, projectId, base, pathname, onNavigate, onAdd }: { data: SidebarData; projectId?: string; base: string; pathname: string; onNavigate?: () => void; onAdd: () => void }) {
@@ -123,6 +119,8 @@ function ProjectsNav({ data, projectId, base, pathname, onNavigate, onAdd }: { d
   const rest = orderByRecent(data.projects.filter((project) => !starredIds.has(project.id)), recent);
   const heading = 'mb-1.5 px-2.5 text-caption font-medium text-muted-foreground';
   return <nav aria-label="Projects" className="space-y-5">
+    {/* Like Asana: your own work sits above the projects it comes from. */}
+    <Link href={base + MY_TASKS_PATH} onClick={onNavigate} aria-current={isMyTasksPath(pathname, base) ? 'page' : undefined} className="ui-nav-link tap"><Icon name="my-tasks" /><span>My tasks</span></Link>
     <div className="flex items-center justify-between gap-2">
       <Link href={`${base}/projects`} onClick={onNavigate} aria-current={pathname === `${base}/projects` ? 'page' : undefined} className="ui-nav-link tap min-w-0 flex-1"><Icon name="projects" /><span>Projects</span><span className="ml-auto text-caption text-muted-foreground">{data.pending ? '—' : data.projects.length}</span></Link>
       <Button variant="ghost" size="icon" aria-label="Add project" onClick={onAdd}><Icon name="plus" /></Button>
