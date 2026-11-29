@@ -1,4 +1,4 @@
-import { dueState } from './due';
+import { dueAtForDate, dueDateInput, dueState } from './due';
 
 // AC16: verified against a fixed clock, never wall time.
 const NOW = new Date('2026-10-13T12:00:00Z');
@@ -17,5 +17,19 @@ describe('dueState', () => {
     ['green when completed early', at(100), at(-1), 'done'],
   ])('%s', (_name, due, completed, expected) => {
     expect(dueState(due, completed, NOW)).toBe(expected);
+  });
+});
+
+describe('date-only due dates', () => {
+  it('saves a picked day as the end of that day in the profile timezone', () => {
+    expect(dueAtForDate('2026-11-30', 'Asia/Kolkata')).toBe('2026-11-30T18:29:59.000Z');
+    expect(dueAtForDate('2026-11-30', 'America/New_York')).toBe('2026-12-01T04:59:59.000Z');
+  });
+
+  it('reads any saved due instant, older ones with a time included, as its day', () => {
+    expect(dueDateInput(null, 'Asia/Kolkata')).toBeNull();
+    expect(dueDateInput('2026-11-30T18:29:59.000Z', 'Asia/Kolkata')).toBe('2026-11-30');
+    expect(dueDateInput('2026-11-30T11:30:00.000Z', 'Asia/Kolkata')).toBe('2026-11-30');
+    expect(dueDateInput(dueAtForDate('2026-03-08', 'America/New_York'), 'America/New_York')).toBe('2026-03-08');
   });
 });

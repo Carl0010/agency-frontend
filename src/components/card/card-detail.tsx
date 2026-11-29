@@ -18,7 +18,9 @@ import { FormError } from '@/components/auth-card';
 import { api, errorMessage } from '@/lib/api';
 import { MentionScopeContext } from '@/lib/mention-scope';
 import { applyTile, useProjectRealtime, useRoom } from '@/lib/realtime';
-import { timeAgo, toLocalInput } from '@/lib/time';
+import { timeAgo } from '@/lib/time';
+import { dueAtForDate, dueDateInput } from '@/lib/due';
+import { useSession } from '@/lib/session';
 import type { Board, CardDetail as Detail, CardTile, Label, Page } from '@/lib/types';
 import { useNow } from '@/lib/use-now';
 import { useWorkspace } from '@/lib/workspace';
@@ -352,22 +354,24 @@ function NewLabelDialog({ name, onClose, onCreated }: { name: string; onClose: (
   );
 }
 
-/** The due date and time, picked from a calendar. Saves once, when the calendar closes; clearing it also clears Done. */
+/** The due date, a day picked from a calendar (no time). Saves once, when the calendar closes; clearing it also clears Done. */
 function DueDate({ card, onSave }: { card: Detail; onSave: (patch: { dueAt?: string | null; dueCompletedAt?: string | null }) => Promise<void> }) {
-  const saved = toLocalInput(card.dueAt) || null;
+  const timezone = useSession().user?.timezone ?? 'UTC';
+  const saved = dueDateInput(card.dueAt, timezone);
   const [draft, setDraft] = useState<string | null>(saved);
   // Read when the calendar closes, which can come straight after a change, before the next render.
   const latest = useRef(saved);
   useEffect(() => { setDraft(saved); latest.current = saved; }, [saved]);
   return (
     <div className="w-60 max-w-full">
-      <DatePicker aria-label="Due date" placeholder="Set a due date" size="sm" withTime defaultTime="17:00" value={draft}
+      <DatePicker aria-label="Due date" placeholder="Set a due date" size="sm" value={draft}
         onChange={(v) => { latest.current = v; setDraft(v); }}
         onOpenChange={(open) => {
           if (open) return;
-          const dueAt = latest.current ? new Date(latest.current).toISOString() : null;
-          if (dueAt === card.dueAt) return;
-          void onSave(dueAt ? { dueAt } : { dueAt: null, dueCompletedAt: null });
+          const day = latest.current;
+          // The same day keeps the card's saved instant, so opening and closing changes nothing.
+          if (day === saved) return;
+          void onSave(day ? { dueAt: dueAtForDate(day, timezone) } : { dueAt: null, dueCompletedAt: null });
         }} />
     </div>
   );

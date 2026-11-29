@@ -1,4 +1,4 @@
-import { localDayAt } from './board-grouping';
+import { pickedDateEnd } from './board-grouping';
 import type { CardTile } from './types';
 
 /** Month calendar arithmetic for the board's Calendar view, always in the viewer's profile timezone. */
@@ -67,11 +67,7 @@ export function cardsByDay(cards: readonly CardTile[], timezone: string): Map<st
   return days;
 }
 
-/** The same local time of day, on another local date; calendar days, not 24-hour steps (DST). */
-export function moveDueToDay(dueAt: string, date: string, timezone: string): string {
-  const due = new Date(dueAt);
-  const from = localDateKey(due, timezone);
-  const days = Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
-  const timeOfDay = due.getTime() - localDayAt(due, timezone, 0).getTime();
-  return new Date(localDayAt(due, timezone, days).getTime() + timeOfDay).toISOString();
+/** A card dropped on a calendar day is due that day: the end of it, in the profile timezone. Due dates are days. */
+export function moveDueToDay(date: string, timezone: string): string {
+  return pickedDateEnd(date, timezone).toISOString();
 }

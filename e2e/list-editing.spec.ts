@@ -64,7 +64,7 @@ test('mobile rows keep inline editors, drawer access and drag handles reachable 
   await task.getByRole('button', { name: `Edit due date for ${first.key}` }).click();
   const due = page.getByRole('dialog', { name: `Due date for ${first.key}` });
   const box = (await due.boundingBox())!; expect(box.x).toBeGreaterThanOrEqual(12); expect(box.x + box.width).toBeLessThanOrEqual(378);
-  await due.getByLabel('Due date', { exact: true }).fill('2026-11-21T09:00'); await due.getByRole('button', { name: 'Save', exact: true }).click();
+  await due.getByLabel('Due date', { exact: true }).fill('2026-11-21'); await due.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(due).toBeHidden();
   await expect(task.getByRole('button', { name: `Edit due date for ${first.key}` }).getByTestId('due-pill')).toBeVisible();
   await page.screenshot({ path: info.outputPath('list-table-mobile.png'), fullPage: true, animations: 'disabled', style: 'nextjs-portal { visibility: hidden; }' });
@@ -106,7 +106,7 @@ test('one compact table supports inline name, assignment and due-date editing wi
   await dueTrigger.click();
   const due = page.getByRole('dialog', { name: `Due date for ${first.key}` });
   await expect(due.getByLabel('Due date', { exact: true })).toBeFocused();
-  await due.getByLabel('Due date', { exact: true }).fill('2026-11-20T10:30');
+  await due.getByLabel('Due date', { exact: true }).fill('2026-11-20');
   await due.getByLabel('Mark due date complete').check(); await due.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(due).toBeHidden(); await expect(dueTrigger.getByTestId('due-pill')).toHaveAttribute('data-state', 'done');
   await expect(page.getByTestId('toast')).toHaveCount(0);
@@ -115,12 +115,12 @@ test('one compact table supports inline name, assignment and due-date editing wi
   await page.screenshot({ path: info.outputPath('list-table-dark.png'), fullPage: true, animations: 'disabled', style: 'nextjs-portal { visibility: hidden; }' });
   await task.getByRole('link').click();
   const drawer = page.getByTestId('card-drawer'); await expect(drawer.getByTestId('card-title')).toHaveText('Revised client brief');
-  await expect(drawer.getByLabel('Due date')).toHaveValue('2026-11-20T10:30');
+  await expect(drawer.getByLabel('Due date')).toHaveValue('2026-11-20');
   await drawer.getByRole('button', { name: 'Close card' }).click();
   await expect(page).toHaveURL(/\/b\/[^/?]+\?view=list$/);
   await page.reload(); await expect(title).toHaveText('Revised client brief');
   await expect(task.getByRole('button', { name: `Assign members for ${first.key}` })).toContainText('E2E Owner');
-  await dueTrigger.click(); await expect(due.getByLabel('Due date', { exact: true })).toHaveValue('2026-11-20T10:30');
+  await dueTrigger.click(); await expect(due.getByLabel('Due date', { exact: true })).toHaveValue('2026-11-20');
   await due.getByRole('button', { name: 'Remove due date', exact: true }).click(); await expect(dueTrigger).toHaveText('No due date');
   await page.context().close();
 });

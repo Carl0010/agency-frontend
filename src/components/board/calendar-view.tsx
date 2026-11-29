@@ -99,7 +99,7 @@ export function MonthCalendar({ cards: all, filters, now, timezone, cardHref, on
     const card = all.find((c) => c.id === source.card.id) ?? source.card;
     if (!card.dueAt) return;
     setPending(true);
-    try { await onMove(card, moveDueToDay(card.dueAt, date, timezone)); } finally { setPending(false); }
+    try { await onMove(card, moveDueToDay(date, timezone)); } finally { setPending(false); }
   }
 
   return <div data-testid="calendar-view" className="flex min-h-0 flex-1 flex-col overflow-auto p-3 sm:p-4">

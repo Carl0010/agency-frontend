@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { Icon } from '@/components/icon';
 import { DuePill } from '@/components/due-pill';
 import { Avatar, Button, DatePicker, Input } from '@/components/ui';
@@ -9,17 +9,22 @@ import { useToast } from '@/components/toast';
 import { api, errorMessage } from '@/lib/api';
 import { cardPath, useCardPeople } from '@/lib/cards';
 import { applyTile } from '@/lib/realtime';
-import { toLocalInput } from '@/lib/time';
+import { dueAtForDate, dueDateInput } from '@/lib/due';
+import { useSession } from '@/lib/session';
 import type { CardTile } from '@/lib/types';
 
 /** People come from the card's own read: a card in several projects can be assigned to anyone who sees one of them. */
-/** `compact` draws an empty value as a quiet icon, for narrow rows. */
-export function RowAssignees({ card, cardKey, compact = false }: { card: CardTile; cardKey: string; compact?: boolean }) {
+/** `compact` draws an empty value as a quiet icon, for narrow rows. `tile` draws the avatars alone, for a board card. */
+export function RowAssignees({ card, cardKey, compact = false, tile = false }: { card: CardTile; cardKey: string; compact?: boolean; tile?: boolean }) {
   const mutation = useRowSave(card);
   const [opened, setOpened] = useState(false);
   const people = useCardPeople(card.id, 'assignable', card.projectId, opened);
   const members = people.data?.data ?? [];
-  return <RowPopover label={`Assign members for ${cardKey}`} title={`Assignees for ${cardKey}`} onOpen={() => { mutation.reset(); setOpened(true); }} trigger={card.assignees.length ? <span role="group" aria-label="Assignees" className="inline-flex min-w-0 items-center gap-1.5" title={card.assignees.map((person) => person.name).join(', ')}>
+  const shown = card.assignees.slice(0, 3);
+  return <RowPopover tile={tile} label={`Assign members for ${cardKey}`} title={`Assignees for ${cardKey}`} onOpen={() => { mutation.reset(); setOpened(true); }} trigger={tile ? <span className="flex shrink-0 items-center -space-x-1.5" title={card.assignees.map((person) => person.name).join(', ')}>
+    {shown.map((person) => <Avatar key={person.id} person={person} size={22} plain />)}
+    {card.assignees.length > shown.length ? <span className="inline-flex h-[22px] items-center rounded-full bg-muted px-1.5 text-caption font-semibold text-secondary-foreground ring-2 ring-surface">+{card.assignees.length - shown.length}</span> : null}
+  </span> : card.assignees.length ? <span role="group" aria-label="Assignees" className="inline-flex min-w-0 items-center gap-1.5" title={card.assignees.map((person) => person.name).join(', ')}>
     <span className="inline-flex -space-x-1.5">{card.assignees.slice(0, 2).map((person) => <Avatar key={person.id} person={person} size={22} />)}</span><span className="truncate">{card.assignees.length === 1 ? card.assignees[0]!.name : `${card.assignees.length} members`}</span>
   </span> : compact ? <span className="inline-flex min-w-6 justify-center text-muted-foreground"><Icon name="person" className="size-4" /><span className="sr-only">Unassigned</span></span> : <span className="text-muted-foreground">Unassigned</span>}>
     {(close) => <>
@@ -38,17 +43,19 @@ export function RowAssignees({ card, cardKey, compact = false }: { card: CardTil
   </RowPopover>;
 }
 
-export function RowDue({ card, cardKey, now, compact = false }: { card: CardTile; cardKey: string; now: Date; compact?: boolean }) {
+export function RowDue({ card, cardKey, now, compact = false, tile = false }: { card: CardTile; cardKey: string; now: Date; compact?: boolean; tile?: boolean }) {
+  const timezone = useSession().user?.timezone ?? 'UTC';
   const [draft, setDraft] = useState('');
   const [done, setDone] = useState(false);
   const mutation = useRowSave(card);
-  return <RowPopover label={`Edit due date for ${cardKey}`} title={`Due date for ${cardKey}`} onOpen={() => { setDraft(toLocalInput(card.dueAt)); setDone(Boolean(card.dueCompletedAt)); mutation.reset(); }} trigger={card.dueAt ? <DuePill dueAt={card.dueAt} dueCompletedAt={card.dueCompletedAt} now={now} /> : compact ? <span className="inline-flex min-w-6 justify-center text-muted-foreground"><Icon name="clock" className="size-4" /><span className="sr-only">No due date</span></span> : <span className="text-muted-foreground">No due date</span>}>
+  return <RowPopover tile={tile} label={`Edit due date for ${cardKey}`} title={`Due date for ${cardKey}`} onOpen={() => { setDraft(dueDateInput(card.dueAt, timezone) ?? ''); setDone(Boolean(card.dueCompletedAt)); mutation.reset(); }} trigger={card.dueAt ? <DuePill dueAt={card.dueAt} dueCompletedAt={card.dueCompletedAt} now={now} /> : compact ? <span className="inline-flex min-w-6 justify-center text-muted-foreground"><Icon name="clock" className="size-4" /><span className="sr-only">No due date</span></span> : <span className="text-muted-foreground">No due date</span>}>
     {(close) => <form className="space-y-3 p-3" onSubmit={(event) => {
       event.preventDefault();
-      const dueAt = draft ? new Date(draft).toISOString() : null;
+      // The same day keeps the saved instant; a new day is due at its end. Due dates are days, never times.
+      const dueAt = !draft ? null : draft === dueDateInput(card.dueAt, timezone) ? card.dueAt : dueAtForDate(draft, timezone);
       void mutation.save(() => api.patch<CardTile>(cardPath(card.id, card.projectId), { dueAt, dueCompletedAt: dueAt && done ? card.dueCompletedAt ?? new Date().toISOString() : null })).then((saved) => { if (saved) close(); });
     }}>
-      <DatePicker label="Due date" placeholder="Set a due date" withTime defaultTime="17:00" value={draft || null} onChange={(value) => setDraft(value ?? '')} disabled={mutation.isPending} />
+      <DatePicker label="Due date" placeholder="Set a due date" value={draft || null} onChange={(value) => setDraft(value ?? '')} disabled={mutation.isPending} />
       {draft ? <label className="tap flex items-center gap-2 text-label"><input type="checkbox" checked={done} onChange={(event) => setDone(event.target.checked)} disabled={mutation.isPending} />Mark due date complete</label> : null}
       {mutation.error ? <p role="alert" className="text-caption text-danger-text">{errorMessage(mutation.error)}</p> : null}
       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
@@ -59,8 +66,11 @@ export function RowDue({ card, cardKey, now, compact = false }: { card: CardTile
   </RowPopover>;
 }
 
-/** Native top-layer popovers remain usable inside a scrolling table and beside a drawer. */
-function RowPopover({ label, title, trigger: contents, children, onOpen }: { label: string; title: string; trigger: ReactNode; children: (close: () => void) => ReactNode; onOpen: () => void }) {
+/**
+ * Native top-layer popovers remain usable inside a scrolling table and beside a drawer. On a board
+ * card (`tile`), presses on the editor stay in the editor: they neither open the card nor start a drag.
+ */
+function RowPopover({ label, title, trigger: contents, children, onOpen, tile = false }: { label: string; title: string; trigger: ReactNode; children: (close: () => void) => ReactNode; onOpen: () => void; tile?: boolean }) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -88,13 +98,16 @@ function RowPopover({ label, title, trigger: contents, children, onOpen }: { lab
     window.addEventListener('resize', place); document.addEventListener('scroll', place, true);
     return () => { observer.disconnect(); window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true); };
   }, [open]);
-  return <>
-    <button ref={trigger} type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open} popoverTarget={id} className="tap inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md px-1 text-left text-label hover:bg-muted">{contents}</button>
+  const keep = (event: SyntheticEvent) => event.stopPropagation();
+  const contained = { onClick: keep, onPointerDown: keep, onMouseDown: keep, onTouchStart: keep, onKeyDown: keep, onPointerEnter: keep, onFocus: keep };
+  const body = <>
+    <button ref={trigger} type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open} popoverTarget={id} className={tile ? "relative inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-md after:absolute after:-inset-1.5 after:content-[''] hover:bg-hover hover:ring-2 hover:ring-hover" : 'tap inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md px-1 text-left text-label hover:bg-muted'}>{contents}</button>
     <div ref={panel} id={id} role="dialog" aria-modal="false" aria-label={title} popover="auto" onToggle={(event) => { const opening = event.newState === 'open'; setOpen(opening); if (opening) onOpen(); }} style={position} className="fixed inset-auto m-0 w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover p-0 text-foreground shadow-lg">
       <div className="flex items-center gap-2 border-b border-border px-3 py-2"><h3 className="min-w-0 flex-1 truncate text-label font-semibold">{title}</h3><Button variant="ghost" size="icon" aria-label="Close editor" onClick={dismiss}><Icon name="close" /></Button></div>
       {children(dismiss)}
     </div>
   </>;
+  return tile ? <span className="contents" {...contained}>{body}</span> : body;
 }
 
 function useRowSave(card: CardTile) {
