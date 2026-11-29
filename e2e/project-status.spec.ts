@@ -44,25 +44,32 @@ test('project status: create, change from the header by keyboard, filters, sideb
   await expect(pill(page)).toHaveText('On hold');
   await expect(pill(page)).toHaveAttribute('title', /^Since \d{1,2} \w{3}$/);
 
-  // AC3: Completed leaves the sidebar groups and the default Open filter.
+  // AC3: Completed leaves the sidebar groups; the Projects screen filters by several statuses.
   await pill(page).click();
   await menu.getByRole('menuitemradio', { name: 'Completed' }).click();
   await expect(pill(page)).toHaveText('Completed');
   await expect(sidebar.getByRole('link', { name: /Acme site rebuild/ })).toHaveCount(0);
   await expect(sidebar.getByRole('link', { name: /Spring campaign/ })).toBeVisible();
   await page.goto(`/w/${workspaceId}/projects`);
-  const filter = page.getByRole('combobox', { name: 'Project status', exact: true });
-  await expect(filter).toHaveText('Open');
   const rows = page.getByTestId('project-row');
-  await expect(rows.filter({ hasText: 'Spring campaign' })).toBeVisible();
-  await expect(rows.filter({ hasText: 'Acme site rebuild' })).toHaveCount(0);
-  await choose(filter, 'Completed');
+  // Nothing chosen: every project that is not archived.
+  await expect(rows).toHaveCount(2);
+  const statusMenu = page.getByRole('button', { name: /^Status/ });
+  const statuses = page.getByTestId('filter-status');
+  await statusMenu.click();
+  await statuses.getByRole('checkbox', { name: 'Completed', exact: true }).click();
   await expect(page).toHaveURL(/status=completed/);
   await expect(rows.filter({ hasText: 'Acme site rebuild' }).getByTestId('project-status')).toHaveText('Completed');
   await expect(rows.filter({ hasText: 'Spring campaign' })).toHaveCount(0);
-  await choose(filter, 'Cancelled');
-  await expect(page.getByRole('heading', { name: 'No cancelled projects' })).toBeVisible();
-  await choose(filter, 'All');
+  await statuses.getByRole('checkbox', { name: 'Planned', exact: true }).click();
+  await expect(page).toHaveURL(/status=planned,completed/);
+  await expect(rows).toHaveCount(2);
+  await statuses.getByRole('checkbox', { name: 'Planned', exact: true }).click();
+  await statuses.getByRole('checkbox', { name: 'Completed', exact: true }).click();
+  await statuses.getByRole('checkbox', { name: 'Cancelled', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'No projects match' })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(rows).toHaveCount(2);
 
   // AC4: archive and restore keep the status.
@@ -98,5 +105,18 @@ test('project status on a phone: header pill and menu', async ({ browser }) => {
   await expect(menu).toBeInViewport();
   await menu.getByRole('menuitemradio', { name: 'Planned' }).click();
   await expect(pill(page)).toHaveText('Planned');
+
+  // The Projects screen keeps its filters in a full-screen dialog on a phone.
+  const workspaceId = new URL(page.url()).pathname.split('/')[2] ?? '';
+  await page.goto(`/w/${workspaceId}/projects`);
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  const filters = page.getByRole('dialog', { name: 'Filters' });
+  await expect(filters.getByRole('group', { name: 'Teams' })).toBeVisible();
+  await expect(filters.getByRole('group', { name: 'Members' })).toBeVisible();
+  await filters.getByRole('checkbox', { name: 'Completed', exact: true }).click();
+  await filters.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page).toHaveURL(/status=completed/);
+  await expect(page.getByRole('heading', { name: 'No projects match' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toContainText('1');
   await page.context().close();
 });
