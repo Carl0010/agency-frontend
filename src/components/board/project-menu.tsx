@@ -46,7 +46,7 @@ export function ProjectMenu({ projectId, boardId, canEdit, cardHref }: { project
   </>;
 }
 
-function ArchivedCards({ boardId, cardHref, onOpen }: { boardId: string; cardHref: (id: string) => string; onOpen: () => void }) {
+export function ArchivedCards({ boardId, cardHref, onOpen }: { boardId: string; cardHref: (id: string) => string; onOpen: () => void }) {
   const archived = useQuery({ queryKey: ['archived', boardId], queryFn: () => api.get<Page<CardTile>>(`/boards/${boardId}/archived-cards`) });
   if (archived.isPending) return <LoadingSkeleton label="Loading archived cards" />;
   if (archived.error) return <p role="alert" className="text-label text-danger-text">{errorMessage(archived.error)}</p>;

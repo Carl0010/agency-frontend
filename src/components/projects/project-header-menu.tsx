@@ -16,25 +16,17 @@ import { useWorkspace } from '@/lib/workspace';
 import { ProjectEditor } from './project-editor';
 
 /**
- * The dropdown right after the project name on a project screen: Edit project (name, status,
- * colour and icon), Archive or Restore, and, for the project's admins, Delete. A popover menu with
- * arrow-key navigation; the API still decides who may do each.
+ * Archive or restore a project, and what to do once it is deleted. Shared by the header dropdown
+ * and the phone More menu, so both confirm and report the same way.
  */
-export function ProjectHeaderMenu({ project }: { project: Project }) {
+export function useProjectLifecycle(project: Project) {
   const ws = useWorkspace();
   const qc = useQueryClient();
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
-  const id = useId();
-  const menu = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ top: 0, left: 0 });
-  const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null);
   const [busy, setBusy] = useState(false);
   const archived = Boolean(project.archivedAt);
-  const admin = project.access === 'admin';
-  const items = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])];
-  const close = () => menu.current?.hidePopover();
 
   const refresh = () => Promise.all([
     qc.invalidateQueries({ queryKey: ['projects', ws.id] }),
@@ -43,7 +35,6 @@ export function ProjectHeaderMenu({ project }: { project: Project }) {
   ]);
 
   async function toggleArchive() {
-    close();
     if (!archived) {
       const ok = await confirm({
         title: `Archive ${project.name}?`,
@@ -65,6 +56,31 @@ export function ProjectHeaderMenu({ project }: { project: Project }) {
     }
   }
 
+  async function afterDelete() {
+    router.replace(`/w/${ws.id}/projects`);
+    qc.removeQueries({ queryKey: ['project', project.id] });
+    await Promise.all([qc.invalidateQueries({ queryKey: ['projects', ws.id] }), qc.invalidateQueries({ queryKey: channelsKey(ws.id) })]);
+    toast(`${project.name} was deleted.`, 'info');
+  }
+
+  return { archived, admin: project.access === 'admin', busy, toggleArchive, afterDelete };
+}
+
+/**
+ * The dropdown right after the project name on a project screen: Edit project (name, status,
+ * colour and icon), Archive or Restore, and, for the project's admins, Delete. A popover menu with
+ * arrow-key navigation; the API still decides who may do each. Hidden on phones, where the
+ * header's More menu carries the same actions.
+ */
+export function ProjectHeaderMenu({ project }: { project: Project }) {
+  const id = useId();
+  const menu = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null);
+  const { archived, admin, busy, toggleArchive, afterDelete } = useProjectLifecycle(project);
+  const items = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])];
+  const close = () => menu.current?.hidePopover();
+
   return <>
     <button type="button" popoverTarget={id} aria-haspopup="menu" aria-label={`${project.name} settings`} data-testid="project-header-menu" disabled={busy}
       onClick={(event) => {
@@ -84,25 +100,19 @@ export function ProjectHeaderMenu({ project }: { project: Project }) {
       }}
       className="fixed m-0 w-56 rounded-xl border border-border bg-popover p-1.5 text-foreground shadow-lg">
       <button type="button" role="menuitem" tabIndex={-1} className="ui-nav-link tap w-full" onClick={() => { close(); setDialog('edit'); }}><Icon name="settings" />Edit project</button>
-      <button type="button" role="menuitem" tabIndex={-1} className="ui-nav-link tap w-full" onClick={() => void toggleArchive()}><Icon name="inbox" />{archived ? 'Restore project' : 'Archive project'}</button>
+      <button type="button" role="menuitem" tabIndex={-1} className="ui-nav-link tap w-full" onClick={() => { close(); void toggleArchive(); }}><Icon name="inbox" />{archived ? 'Restore project' : 'Archive project'}</button>
       {admin ? <>
         <div role="separator" className="my-1 h-px bg-border" />
         <button type="button" role="menuitem" tabIndex={-1} className="ui-nav-link tap w-full text-danger-text hover:text-danger-text" onClick={() => { close(); setDialog('delete'); }}><Icon name="trash" />Delete project</button>
       </> : null}
     </div>
     {dialog === 'edit' ? <ProjectEditor project={project} onClose={() => setDialog(null)} onSaved={() => setDialog(null)} /> : null}
-    {dialog === 'delete' ? <DeleteProjectDialog project={project} onClose={() => setDialog(null)} onDeleted={async () => {
-      setDialog(null);
-      router.replace(`/w/${ws.id}/projects`);
-      qc.removeQueries({ queryKey: ['project', project.id] });
-      await Promise.all([qc.invalidateQueries({ queryKey: ['projects', ws.id] }), qc.invalidateQueries({ queryKey: channelsKey(ws.id) })]);
-      toast(`${project.name} was deleted.`, 'info');
-    }} /> : null}
+    {dialog === 'delete' ? <DeleteProjectDialog project={project} onClose={() => setDialog(null)} onDeleted={async () => { setDialog(null); await afterDelete(); }} /> : null}
   </>;
 }
 
 /** Deleting cannot be undone, so the person types the project's name first. */
-function DeleteProjectDialog({ project, onClose, onDeleted }: { project: Project; onClose: () => void; onDeleted: () => Promise<void> }) {
+export function DeleteProjectDialog({ project, onClose, onDeleted }: { project: Project; onClose: () => void; onDeleted: () => Promise<void> }) {
   const [typed, setTyped] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
