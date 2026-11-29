@@ -31,6 +31,7 @@ import { useDragAutoScroll } from '@/lib/drag-scroll';
 import { useShowArrivals, withArrivals } from '@/lib/board-display';
 import { ProjectActions } from '@/components/project-chrome';
 import { ProjectHeaderMenu } from '@/components/projects/project-header-menu';
+import { ProjectHeaderMore } from '@/components/projects/project-header-more';
 import { ProjectIcon } from '@/components/projects/project-icon';
 import { ProjectStatusMenu } from '@/components/projects/project-status';
 import { ProjectTabs } from '@/components/projects/project-tabs';
@@ -242,18 +243,19 @@ export function BoardScreen({ boardId, projectId }: { boardId: string; projectId
   return (
     <div data-testid="board-canvas" className="flex h-full bg-board-canvas">
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* The essentials only: name, status, Share. The rest is in the ⋯ menu and the Filters panel. */}
+        {/* The essentials only: name, status, Share. The rest is in the ⋯ menu and the Filters panel.
+            Phones keep just the name and status; everything else is in More. */}
         <div data-testid="board-project-header" className="flex shrink-0 items-center gap-2 border-b border-border bg-chrome px-3 py-1.5 sm:gap-3 sm:px-4 sm:py-2">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
             <ProjectIcon project={{ color: project.data?.color ?? shown.project.color, icon: project.data?.icon ?? shown.project.icon }} />
             <h1 className="min-w-0 truncate text-body-lg font-semibold leading-6 sm:text-lg" data-testid="board-title">
               {project.data?.name ?? shown.project.name}
             </h1>
-            {project.data ? <ProjectHeaderMenu project={project.data} /> : null}
+            {project.data ? <span className="hidden sm:contents"><ProjectHeaderMenu project={project.data} /></span> : null}
             {project.data?.archivedAt ? <span data-testid="project-archived" className="shrink-0 rounded-full border border-border bg-subtle px-2 py-0.5 text-caption font-medium text-muted-foreground">Archived</span> : null}
             {project.data ? <ProjectStatusMenu project={project.data} compact /> : null}
             <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-border sm:block" />
-            <ProjectTabs project={{ id: projectId, defaultBoardId: project.data?.defaultBoardId ?? boardId }} />
+            <span className="hidden sm:contents"><ProjectTabs project={{ id: projectId, defaultBoardId: project.data?.defaultBoardId ?? boardId }} /></span>
             {showArrivals ? <span className="hidden md:inline"><ProjectArrivalLine projectId={projectId} /></span> : null}
           </div>
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -262,8 +264,12 @@ export function BoardScreen({ boardId, projectId }: { boardId: string; projectId
                 <Avatar key={member.userId} person={{ id: member.userId, name: member.name, avatarUrl: member.avatarUrl }} size={26} />
               ))}
             </div>
-            <ProjectActions projectId={projectId} />
-            <ProjectMenu projectId={projectId} boardId={boardId} canEdit={project.data?.access === 'admin'} cardHref={cardHref} />
+            {/* Phones: the name and status stay; tabs, Share and the menus fold into More. */}
+            <span className="hidden sm:contents">
+              <ProjectActions projectId={projectId} />
+              <ProjectMenu projectId={projectId} boardId={boardId} canEdit={project.data?.access === 'admin'} cardHref={cardHref} />
+            </span>
+            {project.data ? <ProjectHeaderMore project={project.data} board={{ id: boardId, cardHref }} /> : null}
           </div>
         </div>
         <FilterBar filters={filters} onChange={setFilters} members={activeMembers} labels={labels.data?.data ?? []}

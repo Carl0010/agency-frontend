@@ -197,3 +197,21 @@ test('log out and Your settings live in the account menu', async ({ browser }) =
   await expect(page).toHaveURL(/\/login/);
   await page.context().close();
 });
+
+test('phone project header keeps the name and folds the rest into More', async ({ browser }) => {
+  const { page } = await signupToBoard(browser, { viewport: { width: 390, height: 844 } });
+  const header = page.getByTestId('board-project-header');
+  const title = page.getByTestId('board-title');
+  await expect(title).toBeVisible();
+  expect(await title.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(80);
+  await expect(header.getByRole('navigation', { name: 'Project sections' })).toBeHidden();
+  await expect(header.getByTestId('guests-button')).toBeHidden();
+  await header.getByRole('button', { name: /^More project options/ }).click();
+  const menu = page.getByRole('menu', { name: 'More project options' });
+  await expect(menu.getByRole('menuitem', { name: 'Board' })).toHaveAttribute('aria-current', 'page');
+  await expect(menu.getByRole('menuitem', { name: 'Open board' })).toHaveCount(0);
+  await expect(menu.getByRole('menuitem', { name: 'Edit project' })).toBeVisible();
+  await menu.getByRole('menuitem', { name: 'Shared' }).click();
+  await expect(page).toHaveURL(/\/chat$/);
+  await page.context().close();
+});

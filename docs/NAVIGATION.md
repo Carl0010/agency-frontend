@@ -194,8 +194,9 @@ The Projects heading has an Add project button and no outbound arrow;
 the Projects overview link above already owns that destination. The current project
 expands automatically without a decorative chevron. Its native creation dialog creates
 through the existing API and navigates to the returned default board. A separate
-menu beside each project contains Open board, Edit project and Copy project link;
-it is never nested inside the project link. The editor supports project name,
+menu beside each project contains Star, Edit project and Copy project link; menus never
+repeat the project name as a title and never offer Open board (the project link opens it).
+The menu is never nested inside the project link. The editor supports project name,
 eight server-defined colors and a predefined icon picker. Creation also shows team selection. Create/edit failures
 stay visible and preserve form input. The API decides authorization and billing.
 

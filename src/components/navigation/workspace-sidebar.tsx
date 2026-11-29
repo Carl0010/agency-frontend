@@ -140,7 +140,7 @@ function SidebarProject({ project, data, currentId, showClosed = false, onNaviga
   const ws = useWorkspace();
   const current = project.id === currentId;
   return <li>
-    <div className="flex items-center gap-1"><Link href={`/w/${ws.id}/p/${project.id}/b/${project.defaultBoardId}`} onClick={onNavigate} aria-current={current ? 'location' : undefined} data-testid="rail-project" className={`ui-nav-link tap min-w-0 flex-1 ${current ? 'bg-subtle font-medium text-foreground' : ''}`}><ProjectIcon project={project} /><span className="min-w-0 flex-1 truncate">{project.name}</span>{marked ? <ProjectStatusPill project={project} className="px-1.5" /> : null}{data.channels.some((channel) => channel.projectId === project.id && channel.unreadCount > 0) ? <UnreadDot label={`Unread messages in ${project.name}`} /> : null}</Link><ProjectMenu project={project} onNavigate={onNavigate} /></div>
+    <div className="flex items-center gap-1"><Link href={`/w/${ws.id}/p/${project.id}/b/${project.defaultBoardId}`} onClick={onNavigate} aria-current={current ? 'location' : undefined} data-testid="rail-project" className={`ui-nav-link tap min-w-0 flex-1 ${current ? 'bg-subtle font-medium text-foreground' : ''}`}><ProjectIcon project={project} /><span className="min-w-0 flex-1 truncate">{project.name}</span>{marked ? <ProjectStatusPill project={project} className="px-1.5" /> : null}{data.channels.some((channel) => channel.projectId === project.id && channel.unreadCount > 0) ? <UnreadDot label={`Unread messages in ${project.name}`} /> : null}</Link><ProjectMenu project={project} /></div>
   </li>;
 }
 
