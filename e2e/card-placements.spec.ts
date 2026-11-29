@@ -65,7 +65,9 @@ test('a card added to a second project shows on both boards with its home key, a
   const placements = drawer(owner).getByTestId('card-placement');
   await expect(placements).toHaveCount(2);
   await expect(placements.first()).toContainText(web.name);
-  await expect(placements.first()).toContainText('Home');
+  // No Home chip: the home is the box without Make home / Remove, and each box shows the card's list there.
+  await expect(placements.first().getByRole('button')).toHaveCount(0);
+  await expect(placements.first().getByRole('combobox', { name: `List in ${web.name}` })).toContainText('To do');
   await expect(placements.nth(1)).toContainText('Q4 Launch');
   await expect(tile(owner, card.id).getByTestId('card-also-in')).toHaveAttribute('aria-label', 'Also in 1 other project');
 
@@ -76,7 +78,8 @@ test('a card added to a second project shows on both boards with its home key, a
   await expect(drawer(owner).getByTestId('card-key')).toHaveText(ref);
 
   // A move on Launch leaves Website alone.
-  await choose(drawer(owner).getByRole('combobox', { name: 'Move to list' }), launchBoard.lists[2]!.name);
+  await expect(drawer(owner).getByRole('combobox', { name: 'Move to list' })).toHaveCount(0);
+  await choose(drawer(owner).getByRole('combobox', { name: 'List in Q4 Launch' }), launchBoard.lists[2]!.name);
   await expect(list(owner, launchBoard.lists[2]!.name).locator(`[data-card-id="${card.id}"]`)).toHaveCount(1);
   await owner.goto(webUrl);
   await expect(list(owner, 'To do').locator(`[data-card-id="${card.id}"]`)).toHaveCount(1);
@@ -128,7 +131,7 @@ test('removing from a project, making another project home, and transferring', a
   await drawer(owner).getByRole('button', { name: 'Make Q4 Launch the home' }).click();
   await expect(drawer(owner).getByTestId('card-key')).toHaveText(new RegExp(`^${launch.key}-\\d+$`));
   await expect(placements.first()).toContainText('Q4 Launch');
-  await expect(placements.first()).toContainText('Home');
+  await expect(placements.first().getByRole('button')).toHaveCount(0);
   await expect(tile(owner, card.id)).toHaveAttribute('aria-label', new RegExp(`^${launch.key}-\\d+: `));
 
   // Website is no longer home, so it can be left; the drawer follows the card to Launch.

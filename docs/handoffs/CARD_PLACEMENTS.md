@@ -59,9 +59,10 @@ a pull request; the user does that.
    - on `409` with `details.reason === 'guests_will_see'`, confirm: "N guests of that project will
      see this card and its comments", then resend with `exposeToGuests: true`;
    - on `409 already_in_project`, say so; on `422` (20 projects, archived card), show the message.
-5. **Remove from project / Make home.** On a non-home placement chip: `DELETE
-   /cards/:id/placements/:projectId` and `PUT /cards/:id/home { projectId }`. The home chip offers
-   neither. After making a home, the key changes: refresh the card.
+5. **Remove from project / Make home.** On a non-home placement box: `DELETE
+   /cards/:id/placements/:projectId` and `PUT /cards/:id/home { projectId }`. The home box offers
+   neither (there is no Home chip). Each box also holds the card's list on that project's board,
+   changed in place with `PATCH /cards/:id/move?project=… { listId }`; there is no separate List row. After making a home, the key changes: refresh the card.
 6. **Also in N projects.** On tiles where `placementCount > 1`, a small marker (agency only).
 7. **Realtime.** Handle `card.removed { cardId, listId }`: drop the tile from the board. Treat a
    tile whose `projectId` is not the board's project as not for this board. `card.created` also

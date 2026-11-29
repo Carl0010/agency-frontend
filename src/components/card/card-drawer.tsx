@@ -57,7 +57,7 @@ function Drawer({ cardId, projectId, boardHref, open }: DrawerProps & { open: bo
   // An explicit board destination is safe even when history started outside the app.
   const close = () => router.push(boardUrl, { scroll: false });
 
-  // Phones: drag the sheet down by its top to close it (a short drag springs back).
+  // Phones: drag the full-screen card down by its top to close it (a short drag springs back).
   const drag = useRef<{ startY: number; dy: number } | null>(null);
   function dragStart(event: PointerEvent<HTMLElement>) {
     if (event.pointerType === 'mouse' || window.matchMedia('(min-width: 768px)').matches) return;
@@ -95,9 +95,6 @@ function Drawer({ cardId, projectId, boardHref, open }: DrawerProps & { open: bo
   }, [cardId, open]);
 
   return (
-    <>
-    {/* Phones: the dimmed strip above the sheet closes it. */}
-    <button type="button" tabIndex={-1} aria-hidden="true" onClick={close} className="absolute inset-0 cursor-default md:hidden" />
     <div
       ref={panel}
       id="card-drawer"
@@ -120,16 +117,16 @@ function Drawer({ cardId, projectId, boardHref, open }: DrawerProps & { open: bo
         onPointerMove={dragMove}
         onPointerUp={dragEnd}
         onPointerCancel={dragEnd}
-        className="relative flex shrink-0 touch-none items-center gap-2 border-b border-border px-4 py-3 max-md:pt-5 md:touch-auto"
+        className="relative flex shrink-0 touch-none items-center gap-2 border-b border-border px-4 py-3 max-md:pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.75rem))] md:touch-auto"
       >
-        <span aria-hidden="true" className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-border md:hidden" />
+        <span aria-hidden="true" className="absolute left-1/2 top-[max(0.5rem,env(safe-area-inset-top))] h-1 w-10 -translate-x-1/2 rounded-full bg-border md:hidden" />
         <Icon name="description" className="size-4 text-muted-foreground" />
         <h2 id="card-drawer-heading" className="flex-1 text-label font-semibold">Card details</h2>
         <Button variant="ghost" size="icon" className="hidden md:inline-flex" aria-label="Focus board" title="Focus board" onClick={() => document.getElementById('board-view')?.focus()}>
           <Icon name="board" />
         </Button>
-        {/* The URL records presentation, including after reload or sharing. */}
-        <a href={`${boardHref}/c/${cardId}?${expandedParams}`} aria-label="Open card as full page" title="Open card as full page" className="ui-button tap size-9 px-0 text-secondary-foreground hover:bg-hover">
+        {/* The URL records presentation, including after reload or sharing. Phones already show the card full screen. */}
+        <a href={`${boardHref}/c/${cardId}?${expandedParams}`} aria-label="Open card as full page" title="Open card as full page" className="ui-button tap hidden size-9 px-0 text-secondary-foreground hover:bg-hover md:inline-flex">
           <Icon name="expand" />
         </a>
         <Button variant="ghost" size="icon" aria-label="Close card" title="Close card (Escape)" onClick={close}>
@@ -140,7 +137,6 @@ function Drawer({ cardId, projectId, boardHref, open }: DrawerProps & { open: bo
         <CardDetail key={`${projectId}:${cardId}`} cardId={cardId} projectId={projectId} layout="drawer" />
       </div>
     </div>
-    </>
   );
 }
 

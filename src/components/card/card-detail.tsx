@@ -113,8 +113,9 @@ export function CardDetail({ cardId, projectId, layout = 'page' }: { cardId: str
 
         {/* Properties as label/value rows; the card's actions are in the ⋯ menu above. */}
         <div data-testid="card-properties" className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 border-b border-border pb-5 text-label">
-          <Field label="List">
-            <MoveToList card={c} onMove={(listId) => mutate(() => api.patch<CardTile>(`/cards/${c.id}/move`, { listId, beforeCardId: null }))} />
+          {/* The project, and the list the card is in there, in one box per project; no separate list row. */}
+          <Field label={c.placements && c.placements.length > 1 ? 'Projects' : 'Project'} top>
+            {c.placements?.length ? <CardPlacements card={c} /> : <MoveToList card={c} onMove={(listId) => mutate(() => api.patch<CardTile>(`/cards/${c.id}/move`, { listId, beforeCardId: null }))} />}
           </Field>
           <Field label="Assignees">
             <Assignees card={c} onToggle={(userId, on) => mutate(() => (on ? api.post<CardTile>(cardPath(c.id, c.projectId, `/assignees/${userId}`)) : api.del<CardTile>(cardPath(c.id, c.projectId, `/assignees/${userId}`))))} />
@@ -125,11 +126,6 @@ export function CardDetail({ cardId, projectId, layout = 'page' }: { cardId: str
           <Field label="Due">
             <Due card={c} now={now} onSave={(patch) => mutate(() => api.patch<CardTile>(cardPath(c.id, c.projectId), patch))} />
           </Field>
-          {c.placements?.length ? (
-            <Field label="Projects" top>
-              <CardPlacements card={c} />
-            </Field>
-          ) : null}
         </div>
 
         <MentionScopeContext.Provider value={{ projectId: c.projectId, surface: 'card', cardId: c.id }}>
@@ -480,39 +476,43 @@ function Description({ card, onSave }: { card: Detail; onSave: (d: string | null
   return (
     <section
       aria-label="Description"
-      className="space-y-1"
       // Focus anywhere in the section (the text, or the toolbar's link field) counts as editing.
       onFocus={() => setFocused(true)}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setFocused(false); void flush(); } }}
     >
-      {/* While editing, the formatting toolbar takes the label's place in this row, at the same height, so nothing below moves. */}
-      <div className="flex min-h-8 items-center justify-between gap-2 max-sm:min-h-11">
-        <h2 className={`text-sm font-semibold text-secondary-foreground ${focused ? 'sr-only' : ''}`}>Description</h2>
-        <div ref={setToolbarSlot} className={`min-w-0 flex-1 ${focused ? '' : 'hidden'}`} />
-        <p role="status" data-testid="description-status" className="flex shrink-0 items-center gap-2 text-caption text-muted-foreground">
-          {status}
-          {state === 'error' ? <button type="button" className="tap font-medium text-primary-text" onClick={() => void flush()}>Retry</button> : null}
-        </p>
-      </div>
+      {/* One box: while editing, the formatting toolbar takes the label's row at the top of the box, at
+          the same height, and the box's border wraps both, so the toolbar reads as part of the description.
+          Every border is there in both states (transparent while idle), so nothing below moves. */}
       <div
         data-testid="description"
-        className={`flex flex-col rounded-lg border ${focused ? 'border-ring ring-2 ring-primary-border' : 'border-transparent bg-background hover:border-border'}`}
+        data-editing={focused || undefined}
+        className={`flex flex-col rounded-lg border transition-[border-color,box-shadow] duration-150 ${focused ? 'border-ring bg-surface ring-2 ring-primary-border' : 'border-transparent'}`}
       >
-        <DescriptionEditor
-          ref={editor}
-          value={initial}
-          onChange={change}
-          onSubmit={() => void flush()}
-          onImageFiles={readOnly ? undefined : (files) => void addImages(files)}
-          editable={!readOnly}
-          label="Description"
-          placeholder="Add a description…"
-          mentionable={[]}
-          toolbar={focused}
-          toolbarTarget={toolbarSlot}
-          actions={<ToolButton label="Insert image" icon="image" disabled={readOnly || uploading > 0} onClick={() => picker.current?.click()} />}
-          className="min-h-24"
-        />
+        <div data-testid="description-header" className={`flex min-h-8 items-center justify-between gap-2 border-b max-sm:min-h-11 ${focused ? 'border-border-subtle px-1' : 'border-transparent'}`}>
+          <h2 className={`text-sm font-semibold text-secondary-foreground ${focused ? 'sr-only' : ''}`}>Description</h2>
+          <div ref={setToolbarSlot} className={`min-w-0 flex-1 ${focused ? '' : 'hidden'}`} />
+          <p role="status" data-testid="description-status" className={`flex shrink-0 items-center gap-2 text-caption text-muted-foreground ${focused ? 'pr-1' : ''}`}>
+            {status}
+            {state === 'error' ? <button type="button" className="tap font-medium text-primary-text" onClick={() => void flush()}>Retry</button> : null}
+          </p>
+        </div>
+        <div className={`mt-1 rounded-lg ${focused ? 'rounded-t-none' : 'bg-background hover:shadow-[inset_0_0_0_1px_var(--color-border)]'}`}>
+          <DescriptionEditor
+            ref={editor}
+            value={initial}
+            onChange={change}
+            onSubmit={() => void flush()}
+            onImageFiles={readOnly ? undefined : (files) => void addImages(files)}
+            editable={!readOnly}
+            label="Description"
+            placeholder="Add a description…"
+            mentionable={[]}
+            toolbar={focused}
+            toolbarTarget={toolbarSlot}
+            actions={<ToolButton label="Insert image" icon="image" disabled={readOnly || uploading > 0} onClick={() => picker.current?.click()} />}
+            className="min-h-24"
+          />
+        </div>
         <input ref={picker} type="file" accept="image/*" multiple hidden aria-hidden="true" tabIndex={-1}
           onChange={(e) => { void addImages(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
       </div>

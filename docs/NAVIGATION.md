@@ -101,13 +101,13 @@ persistent board layout. The URL identifies the card and its presentation.
   drawer is 448px wide, 512px from 1280px, and 576px from 1536px. The board's
   lists remain horizontally scrollable beside it; there is no backdrop, page
   scroll lock or focus trap. Clicking another tile switches the inspector.
-- Below 768px, the card opens as a bottom sheet that slides up over the work area
-  below workspace navigation: rounded top corners, a grab handle, and a dimmed
-  strip of board above it. Tapping that strip or dragging the sheet down by its
-  header closes it. The board stays painted under the sheet while it slides, and
-  becomes `visibility: hidden` (out of keyboard order) only once covered; it is
-  visible again the moment the sheet starts to close, so no frame is blank.
-  Workspace navigation remains available.
+- Below 768px, the card opens full screen, over the app bar too, and slides up
+  from the bottom. There is no "Open card as full page" button there: the card
+  already fills the screen. Close it with its close button, Escape, or by
+  dragging it down by its header (grab handle). The board stays painted under
+  the card while it slides, and becomes `visibility: hidden` (out of keyboard
+  order) only once covered; it is visible again the moment the card starts to
+  close, so no frame is blank.
 - The drawer owns card editing and an independent content scroll area. Its
   header keeps Close, Open card as full page, and desktop Focus board available.
   The selected tile has an expanded state and a visible outline.
