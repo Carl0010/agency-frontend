@@ -59,9 +59,16 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-/** Consistent 24-unit outline icons; label the owning control, not its decoration. */
-export function Icon({ name, className = 'size-4', ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className={className} {...props}>{paths[name]}</svg>;
+/** A class list that already sets the icon's size (`size-5`, `h-3 w-3`, …). */
+const SIZED = /(^|\s)(size|h|w)-/;
+
+/**
+ * Consistent 24-unit outline icons; label the owning control, not its decoration. Icons stay 16px unless the
+ * class list sizes them, so a rotate or colour class alone never lets one grow to fill its row.
+ */
+export function Icon({ name, className, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {
+  const classes = !className ? 'size-4' : SIZED.test(className) ? className : `size-4 shrink-0 ${className}`;
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className={classes} {...props}>{paths[name]}</svg>;
 }
 
 export function BrandMark({ className = 'size-7 rounded-lg', glyphClassName = 'size-4' }: { className?: string; glyphClassName?: string }) {
