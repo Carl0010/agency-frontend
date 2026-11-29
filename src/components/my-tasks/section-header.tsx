@@ -67,8 +67,8 @@ export function SectionHeader({ section, shown, total, first, last, actions, rea
       }} className="tap inline-flex min-h-9 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"><Icon name="more" /></button>
       <div ref={menu} id={menuId} popover="auto" role="group" aria-label={`Actions for ${section.name}`} style={position} className="fixed m-0 w-44 rounded-lg border border-border bg-popover p-1 text-sm text-foreground shadow-lg">
         <button type="button" className="ui-nav-link tap w-full" onClick={() => pick(() => setEditing(true))}><Icon name="pen" />Rename</button>
-        <button type="button" className="ui-nav-link tap w-full disabled:opacity-40" disabled={first} onClick={() => pick(() => actions.move(section, -1))}><Icon name="chevron" className={layout === 'kanban' ? 'rotate-180' : '-rotate-90'} />{back}</button>
-        <button type="button" className="ui-nav-link tap w-full disabled:opacity-40" disabled={last} onClick={() => pick(() => actions.move(section, 1))}><Icon name="chevron" className={layout === 'kanban' ? '' : 'rotate-90'} />{forward}</button>
+        <button type="button" className="ui-nav-link tap w-full disabled:opacity-40" disabled={first} onClick={() => pick(() => actions.move(section, -1))}><Icon name="chevron" className={`size-4 shrink-0 ${layout === 'kanban' ? 'rotate-180' : '-rotate-90'}`} />{back}</button>
+        <button type="button" className="ui-nav-link tap w-full disabled:opacity-40" disabled={last} onClick={() => pick(() => actions.move(section, 1))}><Icon name="chevron" className={`size-4 shrink-0 ${layout === 'kanban' ? '' : 'rotate-90'}`} />{forward}</button>
         {section.kind === 'recent' ? null : <button type="button" className="ui-nav-link tap w-full text-danger-text" onClick={() => pick(() => actions.remove(section))}><Icon name="trash" />Delete section</button>}
       </div>
     </>}
