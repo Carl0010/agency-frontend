@@ -270,7 +270,7 @@ function Toolbar({ editor, actions, inline = false }: { editor: Editor; actions?
   }
   return (
     // Inline, it sits in a one-line row (one height, scrolling sideways on narrow screens) so it can swap with a label.
-    <div role="toolbar" aria-label="Formatting" className={inline ? 'flex flex-wrap items-center gap-0.5 [&>button]:shrink-0 max-sm:flex-nowrap max-sm:overflow-x-auto' : 'flex flex-wrap items-center gap-0.5 border-b border-border-subtle px-1.5 py-1'}>
+    <div role="toolbar" aria-label="Formatting" className={inline ? 'flex flex-wrap items-center gap-0.5 [&>button]:shrink-0 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden' : 'flex flex-wrap items-center gap-0.5 border-b border-border-subtle px-1.5 py-1'}>
       {FORMATS.map((f) => (
         <ToolButton key={f.name} label={f.name} icon={f.icon} pressed={Boolean(active[f.name])} onClick={() => f.run(editor)} />
       ))}
