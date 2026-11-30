@@ -243,7 +243,7 @@ export function MyTasksScreen() {
   return (
     <div data-testid="my-tasks" className="flex h-full min-h-0 flex-col bg-board-canvas">
       <div className="flex shrink-0 items-center gap-2.5 border-b border-border bg-chrome px-3 py-1.5 sm:px-4 sm:py-2">
-        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-md bg-primary-muted text-primary-text"><Icon name="check" className="size-4" /></span>
+        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-md bg-primary-muted text-primary-text"><Icon name="my-tasks" className="size-4" /></span>
         <h1 className="min-w-0 truncate text-body-lg font-semibold leading-6 sm:text-lg">My tasks</h1>
         <span className="hidden items-center gap-1 text-caption text-muted-foreground sm:inline-flex"><Icon name="lock" className="size-3.5" />Only you see this board</span>
       </div>
