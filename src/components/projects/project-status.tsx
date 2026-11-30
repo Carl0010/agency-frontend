@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '@/components/icon';
+import { ButtonSpinner } from '@/components/ui';
 import { useToast } from '@/components/toast';
 import { useWriteAvailability } from '@/components/billing/billing-notices';
 import { api, errorMessage } from '@/lib/api';
@@ -94,7 +95,7 @@ export function ProjectStatusMenu({ project, compact = false }: { project: Proje
         const rect = event.currentTarget.getBoundingClientRect();
         setPosition({ left: Math.max(8, Math.min(rect.left, window.innerWidth - 216)), top: Math.min(rect.bottom + 4, window.innerHeight - 240) });
       }}>
-      <PillBody status={project.status} compact={compact} />{save.isPending ? <span className="sr-only">Saving…</span> : <Icon name="chevron" className={`size-3 rotate-90 ${compact ? "max-sm:hidden" : ""}`} />}
+      <PillBody status={project.status} compact={compact} />{save.isPending ? <><span className="sr-only">Saving…</span><ButtonSpinner className="size-3 border-[1.5px]" /></> : <Icon name="chevron" className={`size-3 rotate-90 ${compact ? "max-sm:hidden" : ""}`} />}
     </button>
     <div ref={popover} id={id} popover="auto" role="menu" aria-label="Project status" style={position} onKeyDown={onKeyDown}
       onToggle={(event) => { if (event.newState === 'open') (items().find((item) => item.getAttribute('aria-checked') === 'true') ?? items()[0])?.focus(); }}

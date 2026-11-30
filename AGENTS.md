@@ -61,9 +61,11 @@ For navigation changes also read [sidebar responsibilities](docs/NAVIGATION.md).
   Implement supported UI independently; do not fake missing server state in local storage.
 - Quiet Pro is the only component package. Do not add other component libraries or duplicate
   button/input variants for a single screen.
-- Use shared skeletons from `components/skeleton.tsx` for initial content queries, and its
-  `AppLoader` only for full-screen boot and redirects before a layout exists.
-  Preserve existing content during background refreshes; keep progress labels for operations.
+- Use the page-shaped skeletons from `components/skeleton.tsx` for initial content queries (each
+  page has its own; add one in the page's shape for a new page), and its `AppLoader` only for
+  full-screen boot and redirects before a layout exists. Buttons that call the API use
+  `<Button loading>` (a spinner over the label), not "Saving…" text.
+  Preserve existing content during background refreshes.
 - Use Quiet Pro's `Select` (re-exported from `components/ui.tsx`) for select fields: pass
   `options`, take the value from `onChange(value)`, and use `name`/`required` in forms. Long
   lists (countries, timezones, people) use `Combobox`. Call sites own width/layout, not appearance.

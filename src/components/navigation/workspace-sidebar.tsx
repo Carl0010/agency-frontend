@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { NavRowsSkeleton } from '@/components/skeleton';
 
 import Link from 'next/link';
 import { useState } from 'react';
@@ -125,7 +125,7 @@ function ProjectsNav({ data, projectId, base, pathname, onNavigate, onAdd }: { d
       <Link href={`${base}/projects`} onClick={onNavigate} aria-current={pathname === `${base}/projects` ? 'page' : undefined} className="ui-nav-link tap min-w-0 flex-1"><Icon name="projects" /><span>Projects</span><span className="ml-auto text-caption text-muted-foreground">{data.pending ? '—' : data.projects.length}</span></Link>
       <Button variant="ghost" size="icon" aria-label="Add project" onClick={onAdd}><Icon name="plus" /></Button>
     </div>
-    {data.pending ? <LoadingSkeleton label="Loading projects" count={3} className="px-2" /> : null}
+    {data.pending ? <NavRowsSkeleton label="Loading projects" count={5} /> : null}
     {data.error ? <div role="alert" className="space-y-2 rounded-md border border-danger-border bg-danger-subtle p-2.5 text-caption text-danger-text"><p>{data.error}</p><Button variant="secondary" size="sm" onClick={data.retry}>Try again</Button></div> : null}
     {!data.pending && !data.error && data.projects.length === 0 && data.starred.length === 0 ? <p className="px-2.5 text-caption text-muted-foreground">Projects shared with you will appear here.</p> : null}
     {data.starred.length ? <section aria-label="Starred"><h3 className={heading}>Starred</h3><ul className="space-y-0.5">{data.starred.map((project) => <SidebarProject key={project.id} project={project} data={data} currentId={projectId} showClosed onNavigate={onNavigate} />)}</ul></section> : null}
@@ -153,7 +153,7 @@ function TeamsNav({ teams, pending, base, pathname, onNavigate }: { teams: Team[
   const link = (team: Team) => <li key={team.id}><Link href={`${root}/${team.id}`} onClick={onNavigate} aria-current={pathname === `${root}/${team.id}` ? 'page' : undefined} className="ui-nav-link tap"><span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-md bg-primary-subtle text-caption font-semibold text-primary-text">{team.name.slice(0, 1).toUpperCase()}</span><span className="min-w-0 flex-1 truncate">{team.name}</span></Link></li>;
   return <nav aria-label="Teams" className="space-y-1">
     <Link href={root} onClick={onNavigate} aria-current={pathname === root ? 'page' : undefined} className="ui-nav-link tap"><Icon name="people" /><span>All teams</span><span className="ml-auto text-caption text-muted-foreground">{pending ? '—' : active.length}</span></Link>
-    {pending ? <LoadingSkeleton label="Loading teams" count={3} className="px-2" /> : null}
+    {pending ? <div className="pt-5"><NavRowsSkeleton label="Loading teams" /></div> : null}
     {mine.length ? <section aria-label="Your teams" className="pt-5"><h3 className="mb-2 px-2.5 text-caption font-medium text-muted-foreground">Your teams</h3><ul className="space-y-1">{mine.map(link)}</ul></section> : null}
     {others.length ? <section aria-label="Other teams" className="pt-5"><h3 className="mb-2 px-2.5 text-caption font-medium text-muted-foreground">Other teams</h3><ul className="space-y-1">{others.map(link)}</ul></section> : null}
   </nav>;

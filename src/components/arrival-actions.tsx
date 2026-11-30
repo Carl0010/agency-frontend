@@ -61,7 +61,7 @@ export function ReplanAction({ boardId, projectId, cardId, title }: { boardId: s
     } finally { setSaving(false); }
   }
   return <div className="mt-1 text-label"><Button size="sm" variant="ghost" onClick={() => setOpen(true)}>Re-plan</Button>{open ? <div role="dialog" aria-label="Re-plan" className="mt-2 rounded-lg border border-border bg-surface p-3">
-    {query.isPending || query.isFetching ? <p>Loading re-plan…</p> : query.error ? <p role="alert" className="text-danger-text">{errorMessage(query.error)} <Button size="sm" variant="ghost" onClick={() => void query.refetch()}>Retry</Button></p> : query.data.replan ? <>{replanLines(query.data.replan, title).map((line) => <p key={line}>{line}</p>)}<Button size="sm" disabled={saving} onClick={() => void apply()}>{saving ? 'Applying…' : 'Apply'}</Button></> : <p>No simple re-plan brings this card back on time.</p>}
+    {query.isPending || query.isFetching ? <p>Loading re-plan…</p> : query.error ? <p role="alert" className="text-danger-text">{errorMessage(query.error)} <Button size="sm" variant="ghost" onClick={() => void query.refetch()}>Retry</Button></p> : query.data.replan ? <>{replanLines(query.data.replan, title).map((line) => <p key={line}>{line}</p>)}<Button size="sm" loading={saving} onClick={() => void apply()}>Apply</Button></> : <p>No simple re-plan brings this card back on time.</p>}
     <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>Dismiss</Button>
   </div> : null}</div>;
 }

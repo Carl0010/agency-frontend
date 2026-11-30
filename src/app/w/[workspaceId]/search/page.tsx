@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { SearchResultsSkeleton } from '@/components/skeleton';
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -109,7 +109,7 @@ function SearchScreen() {
       {!q ? (
         <p className="text-sm text-muted-foreground">Search cards, comments and messages across every project.</p>
       ) : results.isPending ? (
-        <LoadingSkeleton label="Searching" count={5} />
+        <SearchResultsSkeleton />
       ) : results.error ? (
         <p className="text-secondary-foreground">{errorMessage(results.error)}</p>
       ) : (

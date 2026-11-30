@@ -1,6 +1,7 @@
 'use client';
 
 import { Icon } from '@/components/icon';
+import { LoadingContent } from '@/components/ui';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { putWithProgress } from '@/components/card/attachments';
 import { MentionInput } from '@/components/card/mention-input';
@@ -125,9 +126,10 @@ export function Composer({
           type="button"
           onClick={() => void send()}
           disabled={sending || (!body.trim() && files.length === 0)}
-          className="tap rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:bg-primary-border"
+          aria-busy={sending || undefined}
+          className={`tap inline-flex items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:bg-primary-border ${sending ? 'ui-button-loading disabled:bg-primary' : ''}`}
         >
-          Send
+          <LoadingContent loading={sending}>Send</LoadingContent>
         </button>
         <input
           ref={input}

@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { ArrivalSettingsForm } from '@/components/arrival-settings';
 import { Icon } from '@/components/icon';
-import { LoadingSkeleton } from '@/components/skeleton';
+import { ArchivedCardsSkeleton } from '@/components/skeleton';
 import { Dialog } from '@/components/ui-dialog';
 import { api, errorMessage } from '@/lib/api';
 import { cardRef } from '@/lib/cards';
@@ -48,7 +48,7 @@ export function ProjectMenu({ projectId, boardId, canEdit, cardHref }: { project
 
 export function ArchivedCards({ boardId, cardHref, onOpen }: { boardId: string; cardHref: (id: string) => string; onOpen: () => void }) {
   const archived = useQuery({ queryKey: ['archived', boardId], queryFn: () => api.get<Page<CardTile>>(`/boards/${boardId}/archived-cards`) });
-  if (archived.isPending) return <LoadingSkeleton label="Loading archived cards" />;
+  if (archived.isPending) return <ArchivedCardsSkeleton />;
   if (archived.error) return <p role="alert" className="text-label text-danger-text">{errorMessage(archived.error)}</p>;
   if (!archived.data.data.length) return <p className="text-label text-muted-foreground">No archived cards.</p>;
   return <ul className="-mx-2 max-h-96 space-y-0.5 overflow-y-auto">

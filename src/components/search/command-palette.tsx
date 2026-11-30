@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { CommandResultsSkeleton } from '@/components/skeleton';
 import { api } from '@/lib/api';
 import { timeAgo } from '@/lib/time';
 import type { SearchHit, SearchResult, SearchType } from '@/lib/types';
@@ -122,7 +123,7 @@ export function CommandPalette() {
           {debounced.length < 2 ? (
             <p className="p-4 text-sm text-muted-foreground">Type at least 2 characters.</p>
           ) : results.isPending ? (
-            <p className="p-4 text-sm text-muted-foreground">Searching…</p>
+            <CommandResultsSkeleton />
           ) : results.data && items.length === 0 ? (
             <p className="p-4 text-sm text-muted-foreground">No results for “{debounced}”.</p>
           ) : results.data ? (

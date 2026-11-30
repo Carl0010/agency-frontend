@@ -67,7 +67,7 @@ export function AddCard({ listId, boardId, compact = false }: { listId: string; 
         className="min-h-20 resize-none"
       />}
       <div className="flex gap-2">
-        <Button type="submit" disabled={busy} size="sm">
+        <Button type="submit" loading={busy} size="sm">
           Add
         </Button>
         <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>

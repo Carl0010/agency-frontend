@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { MembersListSkeleton } from '@/components/skeleton';
 import { WorkingDays } from '@/components/arrival-settings';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -89,7 +89,7 @@ export default function MembersPage() {
           <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
             <Input name="email" type="email" placeholder="name@agency.com" aria-label="Email" required />
             <Select name="role" aria-label="Role" defaultValue="member" className="sm:w-32" options={WORKSPACE_ROLES} />
-            <Button type="submit" disabled={inviting || teams.isPending || Boolean(teams.error)}>Send invite</Button>
+            <Button type="submit" loading={inviting} disabled={teams.isPending || Boolean(teams.error)}>Send invite</Button>
           </div>
           <div className="mt-4"><TeamPicker workspaceId={ws.id} disabled={inviting} /></div>
           <p className="mt-2 text-xs text-muted-foreground">A pending invite holds a seat until it is accepted or revoked.</p>
@@ -97,7 +97,7 @@ export default function MembersPage() {
       ) : null}
 
       {members.isPending ? (
-        <LoadingSkeleton variant="rows" className="p-4 sm:p-6" />
+        <MembersListSkeleton />
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
           {sorted.map((m) => {

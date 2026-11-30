@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { MessagesSkeleton } from '@/components/skeleton';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
@@ -109,7 +109,7 @@ export function Comments({ cardId, projectId, canPost = true, activity, inDrawer
 
   const list = (
     <>
-      {comments.isPending ? <LoadingSkeleton variant="messages" className="p-4 sm:p-6" /> : null}
+      {comments.isPending ? <MessagesSkeleton count={3} label="Loading comments" className="p-4 sm:p-6" /> : null}
       {loaded && !roots.length ? <p className="text-label text-muted-foreground">No comments yet.</p> : null}
       <ol className="space-y-4">
         {roots.map((root) => (
@@ -309,7 +309,7 @@ function CommentComposer({ cardId, projectId, inDrawer, filesWithComment, onPost
             ))}
             <span className="mr-auto hidden text-caption text-muted-foreground sm:inline">⌘↵ to post</span>
             <Button variant="ghost" size="sm" onClick={() => { for (const f of files) void discard(f.id); setDraft(''); editor.current?.clear(); setExpanded(false); }}>Cancel</Button>
-            <Button size="sm" onClick={() => void submit()} disabled={busy || !draft.trim() || uploads.length > 0}>Comment</Button>
+            <Button size="sm" onClick={() => void submit()} loading={busy} disabled={!draft.trim() || uploads.length > 0}>Comment</Button>
           </div>
         ) : null}
       </div>

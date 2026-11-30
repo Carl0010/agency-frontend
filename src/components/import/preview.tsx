@@ -153,8 +153,8 @@ export function ImportPreviewScreen({
 
       <FormError message={submitError} />
       <div className="flex gap-2">
-        <Button type="submit" disabled={submitting || Boolean(preview.limit) || (mode === 'existing' && !projectId)}>
-          {submitting ? 'Starting…' : 'Start import'}
+        <Button type="submit" loading={submitting} disabled={Boolean(preview.limit) || (mode === 'existing' && !projectId)}>
+          Start import
         </Button>
         <Button variant="ghost" onClick={onBack}>
           Start over

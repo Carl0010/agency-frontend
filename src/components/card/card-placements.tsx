@@ -226,7 +226,7 @@ export function PlaceCardDialog({ card, mode, onClose }: { card: CardDetail; mod
         <FormError message={error ?? (projects.error ? errorMessage(projects.error) : board.error ? errorMessage(board.error) : null)} />
         <DialogActions>
           <Button variant="secondary" onClick={onClose} disabled={pending}>Cancel</Button>
-          <Button type="submit" disabled={pending || !project || !chosenList}>{pending ? 'Saving…' : verb}</Button>
+          <Button type="submit" loading={pending} disabled={!project || !chosenList}>{verb}</Button>
         </DialogActions>
       </form>
     </Dialog>

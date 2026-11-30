@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { NotificationPrefsSkeleton } from '@/components/skeleton';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/toast';
@@ -74,7 +74,7 @@ export default function NotificationSettingsPage() {
         By default only mentions and assignments push. Turn on email or push for anything you want the moment it happens; message and comment emails still wait 10 minutes in case you read them first.
       </p>
       {prefs.isPending ? (
-        <LoadingSkeleton variant="form" />
+        <NotificationPrefsSkeleton />
       ) : prefs.error ? (
         <p className="text-secondary-foreground">{errorMessage(prefs.error)}</p>
       ) : (

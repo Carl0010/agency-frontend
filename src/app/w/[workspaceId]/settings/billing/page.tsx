@@ -1,10 +1,10 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { BillingSkeleton } from '@/components/skeleton';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { FormError } from '@/components/auth-card';
 import { ExportButtons, useBilling } from '@/components/billing/billing-notices';
 import { useConfirm } from '@/components/confirmation';
@@ -35,7 +35,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year:
 
 export default function BillingPage() {
   return (
-    <Suspense fallback={<LoadingSkeleton variant="form" className="p-4 sm:p-6" />}>
+    <Suspense fallback={<BillingSkeleton />}>
       <BillingScreen />
     </Suspense>
   );
@@ -58,6 +58,8 @@ function BillingScreen() {
     if (checkoutResult === 'canceled') toast('Checkout closed. Nothing was charged.', 'info');
   }, [checkoutResult, toast, qc, ws.id]);
 
+  // Two buttons open the portal; only the one pressed shows the spinner.
+  const [pressed, setPressed] = useState<'manage' | 'cancel' | null>(null);
   const go = useMutation({
     mutationFn: (kind: 'checkout-session' | 'portal-session') => api.post<{ url: string }>(`/workspaces/${ws.id}/billing/${kind}`),
     onSuccess: ({ url }) => window.location.assign(url),
@@ -73,7 +75,7 @@ function BillingScreen() {
       </main>
     );
   }
-  if (billing.isPending) return <LoadingSkeleton variant="form" className="p-4 sm:p-6" />;
+  if (billing.isPending) return <BillingSkeleton />;
   if (!billing.data) return <FormError message={errorMessage(billing.error)} />;
   const b: Billing = billing.data;
   const status = STATUS[b.status];
@@ -125,21 +127,22 @@ function BillingScreen() {
         ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
           {b.hasPaymentMethod ? (
-            <Button disabled={!b.configured || go.isPending} onClick={() => go.mutate('portal-session')}>
+            <Button loading={go.isPending && pressed === 'manage'} disabled={!b.configured || go.isPending} onClick={() => { setPressed('manage'); go.mutate('portal-session'); }}>
               Manage billing
             </Button>
           ) : (
-            <Button disabled={!b.configured || go.isPending} onClick={() => go.mutate('checkout-session')}>
+            <Button loading={go.isPending} disabled={!b.configured} onClick={() => go.mutate('checkout-session')}>
               {b.notice.readOnly ? 'Reactivate' : 'Add payment method'}
             </Button>
           )}
           {b.hasPaymentMethod && !b.cancelAtPeriodEnd ? (
             <Button
               variant="secondary"
+              loading={go.isPending && pressed === 'cancel'}
               disabled={!b.configured || go.isPending}
               onClick={async () => {
                 if (await confirmAction({ title: 'Continue to subscription cancellation?', description: 'After cancellation, everyone keeps read-only access and can export their work. You will confirm the cancellation in Paddle’s customer portal.', confirmLabel: 'Continue to Paddle' })) {
-                  go.mutate('portal-session');
+                  setPressed('cancel'); go.mutate('portal-session');
                 }
               }}
             >

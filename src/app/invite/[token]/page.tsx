@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/skeleton';
+import { AuthCardSkeleton } from '@/components/skeleton';
 
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -52,7 +52,7 @@ export default function InvitePage() {
     }
   }
 
-  if (preview.isPending || user === undefined) return <LoadingSkeleton variant="form" className="p-4 sm:p-6" />;
+  if (preview.isPending || user === undefined) return <AuthCardSkeleton />;
   if (preview.error) {
     const expired = preview.error instanceof ApiError && preview.error.status === 410;
     return (
@@ -93,8 +93,8 @@ export default function InvitePage() {
           <Field label="Choose a password" hint="At least 10 characters.">
             <Input name="password" type="password" autoComplete="new-password" required minLength={10} />
           </Field>
-          <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? 'Joining…' : 'Accept invite'}
+          <Button type="submit" className="w-full" loading={busy}>
+            Accept invite
           </Button>
         </form>
       </AuthCard>
@@ -108,8 +108,8 @@ export default function InvitePage() {
       {intro}
       <FormError message={error} />
       {signedInAsInvitee ? (
-        <Button className="mt-2 w-full" disabled={busy} onClick={() => void accept({})}>
-          {busy ? 'Joining…' : 'Accept invite'}
+        <Button className="mt-2 w-full" loading={busy} onClick={() => void accept({})}>
+          Accept invite
         </Button>
       ) : (
         <p className="text-sm">

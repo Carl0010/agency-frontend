@@ -142,7 +142,7 @@ export function DeleteProjectDialog({ project, onClose, onDeleted }: { project: 
       </Field>
       <DialogActions>
         <Button variant="secondary" disabled={pending} onClick={onClose}>Cancel</Button>
-        <Button type="submit" variant="danger" disabled={!matches || pending}>{pending ? 'Deleting…' : 'Delete project'}</Button>
+        <Button type="submit" variant="danger" loading={pending} disabled={!matches}>Delete project</Button>
       </DialogActions>
     </form>
   </Dialog>;

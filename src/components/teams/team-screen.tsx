@@ -10,7 +10,7 @@ import { useConfirm } from '@/components/confirmation';
 import { Icon } from '@/components/icon';
 import { ProjectIcon } from '@/components/projects/project-icon';
 import { ProjectStatusPill } from '@/components/projects/project-status';
-import { LoadingSkeleton } from '@/components/skeleton';
+import { TeamPageSkeleton, TeamProjectsSkeleton } from '@/components/skeleton';
 import { Avatar, Badge, Button, EmptyState, Field, Input, Select } from '@/components/ui';
 import { Dialog, DialogActions } from '@/components/ui-dialog';
 import { GUEST_ACCESS, TEAM_ROLES } from '@/lib/access-options';
@@ -47,7 +47,7 @@ export function TeamScreen({ teamId, section = 'teams' }: { teamId: string; sect
   const team = useQuery({ queryKey: ['team', teamId], queryFn: ({ signal }) => api.get<TeamDetail>(`/teams/${teamId}`, signal) });
   const projects = useQuery({ queryKey: ['projects', ws.id, { team: teamId }], queryFn: ({ signal }) => api.get<Page<Project>>(`/workspaces/${ws.id}/projects?team=${teamId}`, signal) });
   const act = useTeamWrite(teamId);
-  if (team.isPending) return <LoadingSkeleton variant="cards" className="p-4 sm:p-6" />;
+  if (team.isPending) return <TeamPageSkeleton />;
   if (team.error) return <main className="ui-page"><h1 className="mb-2 text-page font-semibold">{team.error instanceof ApiError && team.error.code === 'not_found' ? 'Team unavailable' : 'Could not load team'}</h1><FormError message={errorMessage(team.error)} /><Button variant="secondary" onClick={() => void team.refetch()}>Retry team</Button></main>;
 
   const t = team.data; const archived = Boolean(t.archivedAt);
@@ -189,7 +189,7 @@ function AddPeopleDialog({ team, act, onClose }: { team: TeamDetail; act: Write;
       <Field label={selected?.role === 'guest' ? 'Guest access' : 'Team role'}>
         {selected?.role === 'guest' ? <Select key="access" name="access" aria-label="New team guest access" defaultValue="comment" className="w-full" options={GUEST_ACCESS} /> : <Select key="role" name="role" aria-label="New team role" defaultValue="member" className="w-full" options={TEAM_ROLES} />}
       </Field>
-      <DialogActions><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={act.isPending || !selected}>Add person</Button></DialogActions>
+      <DialogActions><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" loading={act.isPending} disabled={!selected}>Add person</Button></DialogActions>
     </form>
   </Dialog>;
 }
@@ -205,7 +205,7 @@ function InviteGuestDialog({ team, act, onClose }: { team: TeamDetail; act: Writ
     }}>
       <Field label="Guest email"><Input name="email" type="email" required maxLength={254} placeholder="guest@example.com" data-autofocus /></Field>
       <Field label="Access"><Select name="access" aria-label="Team guest access" defaultValue="comment" className="w-full" options={GUEST_ACCESS} /></Field>
-      <DialogActions><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={act.isPending || invitesBlocked}>Invite guest to team</Button></DialogActions>
+      <DialogActions><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" loading={act.isPending} disabled={invitesBlocked}>Invite guest to team</Button></DialogActions>
     </form>
   </Dialog>;
 }
@@ -213,7 +213,7 @@ function InviteGuestDialog({ team, act, onClose }: { team: TeamDetail; act: Writ
 function Projects({ team, projects, canShare }: { team: TeamDetail; projects: ReturnType<typeof useQuery<Page<Project>>>; canShare: boolean }) {
   const ws = useWorkspace(); const confirm = useConfirm(); const act = useTeamWrite(team.id);
   const [sharing, setSharing] = useState(false);
-  if (projects.isPending) return <LoadingSkeleton variant="cards" />;
+  if (projects.isPending) return <TeamProjectsSkeleton />;
   if (projects.error) return <div role="alert" className="space-y-3"><p>{errorMessage(projects.error)}</p><Button variant="secondary" onClick={() => void projects.refetch()}>Retry projects</Button></div>;
   const list = projects.data.data;
   return <section aria-labelledby="team-projects" className="space-y-4">
@@ -248,7 +248,7 @@ function ShareProjectDialog({ team, shared, act, onClose }: { team: TeamDetail; 
       <Field label="Project"><Select aria-label="Project to share" value={projectId || null} required onChange={setProjectId} className="w-full"
         placeholder={all.isPending ? 'Loading projects…' : shareable.length ? 'Choose project' : 'No other projects you can share'}
         options={shareable.map((project) => ({ value: project.id, label: `${project.name} (${project.key})` }))} /></Field>
-      <DialogActions><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={act.isPending || !projectId}>Share project</Button></DialogActions>
+      <DialogActions><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" loading={act.isPending} disabled={!projectId}>Share project</Button></DialogActions>
     </form>
   </Dialog>;
 }
@@ -260,13 +260,13 @@ function Settings({ team, act }: { team: TeamDetail; act: Write }) {
       <h2 id="team-name" className="font-semibold">Team name</h2>
       <p className="mb-3 text-caption text-muted-foreground">Shown in the sidebar, sharing menus and invitations.</p>
       <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); const data = new FormData(event.currentTarget); act.mutate(() => api.patch(`/teams/${team.id}`, { name: formText(data, 'name') })); }}>
-        <Input name="name" aria-label="Rename team" defaultValue={team.name} key={team.name} required maxLength={80} className="min-w-0 flex-1" /><Button type="submit" variant="secondary" disabled={act.isPending}>Rename team</Button>
+        <Input name="name" aria-label="Rename team" defaultValue={team.name} key={team.name} required maxLength={80} className="min-w-0 flex-1" /><Button type="submit" variant="secondary" loading={act.isPending}>Rename team</Button>
       </form>
     </section> : null}
     <section className={`ui-panel p-4 ${archived ? '' : 'border-danger-border'}`} aria-labelledby="team-archive">
       <h2 id="team-archive" className="font-semibold">{archived ? 'Restore team' : 'Archive team'}</h2>
       <p className="mb-3 text-caption text-muted-foreground">{archived ? 'Team memberships and project shares become active again.' : 'People who see projects only through this team lose that access until it’s restored. Nothing is deleted.'}</p>
-      <Button variant={archived ? 'primary' : 'secondary'} disabled={act.isPending} onClick={async () => {
+      <Button variant={archived ? 'primary' : 'secondary'} loading={act.isPending} onClick={async () => {
         if (await confirm({ title: archived ? 'Restore team?' : 'Archive team?', description: archived ? 'Team memberships and project shares become active again.' : 'People who see projects only through this team will lose that access until the team is restored.', confirmLabel: archived ? 'Restore team' : 'Archive team', tone: archived ? 'primary' : 'danger' })) act.mutate(() => api.post(`/teams/${team.id}/${archived ? 'restore' : 'archive'}`));
       }}>{archived ? 'Restore team' : 'Archive team'}</Button>
     </section>

@@ -343,7 +343,7 @@ function NewLabelDialog({ name, onClose, onCreated }: { name: string; onClose: (
         </p>
         <DialogActions>
           <Button variant="ghost" disabled={create.isPending} onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={create.isPending || !text.trim()}>{create.isPending ? 'Creating…' : 'Create label'}</Button>
+          <Button type="submit" loading={create.isPending} disabled={!text.trim()}>Create label</Button>
         </DialogActions>
       </form>
     </Dialog>
