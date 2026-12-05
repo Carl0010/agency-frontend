@@ -15,7 +15,7 @@ import { SetupChip } from '@/components/onboarding/setup-chip';
 import { TrialPill } from '@/components/billing/billing-notices';
 import { Button } from '@/components/ui';
 import type { Project, Team } from '@/lib/types';
-import { orderByRecent, useRecentProjects } from '@/lib/recent-projects';
+import { useRecentProjects } from '@/lib/recent-projects';
 import { useWorkspace } from '@/lib/workspace';
 import { AccountMenu } from '@/components/account-menu';
 import { isMyTasksPath, MODULE_LABELS, MY_TASKS_PATH, PERSONAL_SETTINGS_PATH, TEAMS_PATH, type WorkspaceModule } from './workspace-modules';
@@ -104,14 +104,12 @@ export function WorkspaceSidebar({ data, projectId, activeModule, onNavigate, on
 
 
 /**
- * The Projects module, like Asana's: My tasks, then your starred projects, then the rest by when you last opened
- * them in this browser. Only projects; a project's board opens from its row.
+ * The Projects module, like Asana's: My tasks, then your starred projects, then Recent: the last 10 projects you
+ * opened, newest first, whatever their status and archived or not. Only projects; a project's board opens from its row.
  */
 function ProjectsNav({ data, projectId, base, pathname, onNavigate, onAdd }: { data: SidebarData; projectId?: string; base: string; pathname: string; onNavigate?: () => void; onAdd: () => void }) {
   const ws = useWorkspace();
-  const recent = useRecentProjects(ws.id, projectId);
-  const starredIds = new Set(data.starred.map((project) => project.id));
-  const rest = orderByRecent(data.projects.filter((project) => !starredIds.has(project.id)), recent);
+  const recent = useRecentProjects(ws.id, ws.role, projectId);
   const heading = 'mb-1.5 px-2.5 text-caption font-medium text-muted-foreground';
   return <nav aria-label="Projects" className="space-y-5">
     {/* Like Asana: your own work sits above the projects it comes from. */}
@@ -124,18 +122,20 @@ function ProjectsNav({ data, projectId, base, pathname, onNavigate, onAdd }: { d
     {data.error ? <div role="alert" className="space-y-2 rounded-md border border-danger-border bg-danger-subtle p-2.5 text-caption text-danger-text"><p>{data.error}</p><Button variant="secondary" size="sm" onClick={data.retry}>Try again</Button></div> : null}
     {!data.pending && !data.error && data.projects.length === 0 && data.starred.length === 0 ? <p className="px-2.5 text-caption text-muted-foreground">Projects shared with you will appear here.</p> : null}
     {data.starred.length ? <section aria-label="Starred"><h3 className={heading}>Starred</h3><ul className="space-y-0.5">{data.starred.map((project) => <SidebarProject key={project.id} project={project} currentId={projectId} showClosed onNavigate={onNavigate} />)}</ul></section> : null}
-    {rest.length ? <section aria-label="Recent"><h3 className={heading}>Recent</h3><ul className="space-y-0.5">{rest.map((project) => <SidebarProject key={project.id} project={project} currentId={projectId} onNavigate={onNavigate} />)}</ul></section> : null}
+    {recent.projects.length ? <section aria-label="Recent"><h3 className={heading}>Recent</h3><ul className="space-y-0.5">{recent.projects.map((project) => <SidebarProject key={project.id} project={project} currentId={projectId} showClosed onNavigate={onNavigate} />)}</ul></section> : null}
   </nav>;
 }
 
 function SidebarProject({ project, currentId, showClosed = false, onNavigate }: { project: Project; currentId?: string; showClosed?: boolean; onNavigate?: () => void }) {
   const status = projectStatus(project.status).value;
-  // In progress is the norm; mark the other open statuses, and closed ones where they can appear (Starred).
-  const marked = status !== 'in_progress' && (showClosed || OPEN_STATUSES.includes(status));
+  const archived = Boolean(project.archivedAt);
+  // In progress is the norm; mark the other open statuses, and closed ones where they can appear (Starred, Recent).
+  // An archived project (only Recent lists one) says so instead of its status.
+  const marked = !archived && status !== 'in_progress' && (showClosed || OPEN_STATUSES.includes(status));
   const ws = useWorkspace();
   const current = project.id === currentId;
   return <li>
-    <div className="flex items-center gap-1"><Link href={`/w/${ws.id}/p/${project.id}/b/${project.defaultBoardId}`} onClick={onNavigate} aria-current={current ? 'location' : undefined} data-testid="rail-project" className={`ui-nav-link tap min-w-0 flex-1 ${current ? 'bg-subtle font-medium text-foreground' : ''}`}><ProjectIcon project={project} /><span className="min-w-0 flex-1 truncate">{project.name}</span>{marked ? <ProjectStatusPill project={project} className="px-1.5" /> : null}</Link><ProjectMenu project={project} /></div>
+    <div className="flex items-center gap-1"><Link href={`/w/${ws.id}/p/${project.id}/b/${project.defaultBoardId}`} onClick={onNavigate} aria-current={current ? 'location' : undefined} data-testid="rail-project" className={`ui-nav-link tap min-w-0 flex-1 ${current ? 'bg-subtle font-medium text-foreground' : ''}`}><ProjectIcon project={project} /><span className="min-w-0 flex-1 truncate">{project.name}</span>{marked ? <ProjectStatusPill project={project} className="px-1.5" /> : null}{archived ? <span data-testid="project-archived" className="shrink-0 rounded-full border border-border px-1.5 py-0.5 text-caption font-medium text-muted-foreground">Archived</span> : null}</Link><ProjectMenu project={project} /></div>
   </li>;
 }
 

@@ -1,52 +1,46 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { api } from './api';
+import type { Page, Project, Role } from './types';
 
-/** How many recently opened projects one browser remembers per workspace. */
-export const RECENT_LIMIT = 20;
+/** How many recently opened projects the sidebar lists (the API keeps the same limit). */
+export const RECENT_LIMIT = 10;
 
-const key = (workspaceId: string) => `agency:recentProjects:${workspaceId}`;
+export const recentProjectsKey = (workspaceId: string) => ['projects', workspaceId, { recent: true }] as const;
 
-/** Pure: `projectId` moved to the front, without repeats, at most `RECENT_LIMIT` long. */
-export function pushRecent(ids: readonly string[], projectId: string): string[] {
-  return [projectId, ...ids.filter((id) => id !== projectId)].slice(0, RECENT_LIMIT);
-}
-
-/** Pure: projects most recently opened first; the rest keep their order after them. */
-export function orderByRecent<T extends { id: string }>(projects: readonly T[], recent: readonly string[]): T[] {
-  const rank = new Map(recent.map((id, index) => [id, index]));
-  return projects
-    .map((project, index) => ({ project, index, rank: rank.get(project.id) ?? Number.POSITIVE_INFINITY }))
-    .sort((a, b) => a.rank - b.rank || a.index - b.index)
-    .map((entry) => entry.project);
-}
-
-function read(workspaceId: string): string[] {
-  try {
-    const raw = window.localStorage.getItem(key(workspaceId));
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
-  } catch {
-    return [];
-  }
+/** Pure: the opened project moved to the front without repeats, at most `RECENT_LIMIT` long. Unknown ids leave the list as it is. */
+export function moveToFront<T extends { id: string }>(projects: readonly T[], projectId: string): T[] {
+  const opened = projects.find((project) => project.id === projectId);
+  if (!opened) return [...projects].slice(0, RECENT_LIMIT);
+  return [opened, ...projects.filter((project) => project.id !== projectId)].slice(0, RECENT_LIMIT);
 }
 
 /**
- * The projects this browser opened lately in the workspace, newest first. A per-viewer convenience
- * kept in local storage: it can come back empty, and the sidebar then keeps the API's order.
+ * The person's last opened projects in the workspace, newest first, whatever their status and archived
+ * or not. Kept by the API per person, so phone and desktop show the same list. Opening a project (the
+ * route's `currentProjectId`) moves it to the front at once and tells the API.
  */
-export function useRecentProjects(workspaceId: string, currentProjectId?: string): string[] {
-  const [recent, setRecent] = useState<string[]>([]);
+export function useRecentProjects(workspaceId: string, role: Role, currentProjectId?: string) {
+  const queryClient = useQueryClient();
+  const member = role !== 'guest';
+  const recent = useQuery({
+    queryKey: recentProjectsKey(workspaceId),
+    queryFn: () => api.get<Page<Project>>(`/workspaces/${workspaceId}/projects?recent=true`),
+    enabled: member,
+  });
   useEffect(() => {
-    const stored = read(workspaceId);
-    const next = currentProjectId ? pushRecent(stored, currentProjectId) : stored;
-    setRecent(next);
-    if (!currentProjectId) return;
-    try {
-      window.localStorage.setItem(key(workspaceId), JSON.stringify(next));
-    } catch {
-      // Private windows and blocked storage: recents just stay in memory.
-    }
-  }, [workspaceId, currentProjectId]);
-  return recent;
+    if (!member || !currentProjectId) return;
+    const key = recentProjectsKey(workspaceId);
+    queryClient.setQueryData<Page<Project>>(key, (page) => (page ? { ...page, data: moveToFront(page.data, currentProjectId) } : page));
+    let live = true;
+    api
+      .put(`/projects/${currentProjectId}/open`)
+      .then(() => { if (live) void queryClient.invalidateQueries({ queryKey: key, exact: true }); })
+      // A missed open only leaves Recent a step behind; it never blocks the project.
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [member, workspaceId, currentProjectId, queryClient]);
+  return { projects: (recent.data?.data ?? []).slice(0, RECENT_LIMIT), pending: member && recent.isPending };
 }
