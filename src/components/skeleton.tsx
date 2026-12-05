@@ -230,8 +230,6 @@ export function MessagesSkeleton({ count = 4, label = 'Loading messages', classN
 export function ProjectHeaderSkeleton() {
   return <div aria-hidden="true" className="flex shrink-0 items-center gap-2 border-b border-border bg-chrome px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
     <Skeleton className="size-7 shrink-0 rounded-md" /><Skeleton className="h-5 w-40" />
-    <span className="mx-0.5 hidden h-5 w-px bg-border sm:block" />
-    <span className="hidden gap-1 sm:flex"><Skeleton className="h-7 w-16" /><Skeleton className="h-7 w-16" /><Skeleton className="h-7 w-16" /></span>
     <span className="ml-auto flex gap-2"><Skeleton className="hidden h-8 w-20 sm:block" /><Skeleton className="size-8" /></span>
   </div>;
 }
@@ -275,9 +273,9 @@ export function PortalCardSkeleton() {
   </div></LoadingRegion>;
 }
 
-/** The whole guest portal: its header and the board, the Shared channel or a card. */
+/** The whole guest portal: its header and the board or a card. */
 export function PortalSkeleton({ view = 'board' }: { view?: 'board' | 'chat' | 'card' }) {
-  return <div className="flex h-full flex-col"><PortalHeaderSkeleton /><div aria-hidden="true" className="flex gap-1 border-b border-border bg-surface px-3 py-1.5"><Skeleton className="h-7 w-16" /><Skeleton className="h-7 w-16" /></div>
+  return <div className="flex h-full flex-col"><PortalHeaderSkeleton />
     <div className="min-h-0 flex-1">{view === 'chat' ? <ChatSkeleton projectHeader={false} /> : view === 'card' ? <PortalCardSkeleton /> : <PortalBoardSkeleton />}</div></div>;
 }
 
