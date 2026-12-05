@@ -12,7 +12,6 @@ import { Button } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { OPEN_STATUSES } from '@/lib/project-status';
 import type { Page, Project } from '@/lib/types';
-import { useWorkspaceChannels } from '@/lib/unread';
 import { useWorkspace } from '@/lib/workspace';
 import { useAccessSync } from '@/lib/access-sync';
 import { useTeams } from '@/lib/teams';
@@ -35,15 +34,13 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const projects = useQuery({ queryKey: ['projects', ws.id, { status: 'open' }], queryFn: () => api.get<Page<Project>>(`/workspaces/${ws.id}/projects?status=${OPEN_STATUSES.join(',')}`) });
   const teams = useTeams(ws.id);
   const starred = useQuery({ queryKey: ['projects', ws.id, { starred: true }], queryFn: () => api.get<Page<Project>>(`/workspaces/${ws.id}/projects?starred=true`) });
-  // One subscription owner: mounting mobile navigation must not double-count live activity.
-  const unread = useWorkspaceChannels();
   // Clear the old route's drawer before paint so a quick reopen belongs to the new route.
   useLayoutEffect(() => { close(); }, [pathname, close]);
 
   const data: SidebarData = {
     projects: projects.data?.data ?? [], teams: teams.data?.data ?? [], starred: starred.data?.data ?? [], pending: projects.isPending,
     error: projects.error || teams.error || starred.error ? errorMessage(projects.error ?? teams.error ?? starred.error) : null,
-    retry: () => { void projects.refetch(); void teams.refetch(); void starred.refetch(); }, channels: unread.channels,
+    retry: () => { void projects.refetch(); void teams.refetch(); void starred.refetch(); },
   };
   const search = () => {
     close();

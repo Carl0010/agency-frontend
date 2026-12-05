@@ -170,7 +170,8 @@ test('a team admin invites a guest with default comment access to exactly the sh
   await expect(guest.getByRole('combobox', { name: 'Switch project' })).toHaveCount(0);
   await expect(guest.locator('body')).not.toContainText('Private financial review');
   await expect(guest.getByTestId('module-rail')).toHaveCount(0);
-  await expect(guest.getByRole('navigation', { name: 'Project sections' }).getByRole('link')).toHaveText(['Board', 'Shared']);
+  // Project chat is hidden for now: the portal has no section tabs.
+  await expect(guest.getByRole('navigation', { name: 'Project sections' })).toHaveCount(0);
   await owner.context().close(); await admin.context().close(); await guest.context().close();
 });
 

@@ -13,24 +13,17 @@ test('the sidebar owns workspace and project destinations while headers retain l
   expect(railBox!.x + railBox!.width).toBe(sidebarBox!.x);
   await expect(modules.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'location');
   await expect(sidebar.getByRole('link', { name: 'Members', exact: true })).toHaveCount(0);
-  // The sidebar lists projects only; a project's board and channels are tabs in its header.
-  const tabs = page.getByRole('navigation', { name: 'Project sections' });
-  await expect(sidebar.getByRole('navigation', { name: 'Project sections' })).toHaveCount(0);
-  await expect(tabs.getByRole('link', { name: 'Board', exact: true })).toHaveAttribute('aria-current', 'page');
-  await expect(tabs.getByTestId('internal-badge')).toHaveText('Internal');
+  // The sidebar lists projects only. Project chat is hidden for now, so the header has no section tabs.
+  await expect(page.getByRole('navigation', { name: 'Project sections' })).toHaveCount(0);
   await expect(sidebar.getByRole('region', { name: 'Recent', exact: true })).toBeVisible();
   await expect(sidebar.getByRole('link', { name: 'View all projects' })).toHaveCount(0);
   await expect(sidebar.getByRole('button', { name: 'Add project', exact: true })).toBeVisible();
   await expect(page.getByTestId('workspace-header').getByRole('navigation')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible();
 
-  await tabs.getByRole('link', { name: 'Team Internal' }).click();
-  await expect(page).toHaveURL(/\/team$/);
-  await expect(page.getByTestId('channel-badge')).toHaveText('Internal');
-  await expect(tabs.getByRole('link', { name: 'Team Internal' })).toHaveAttribute('aria-current', 'page');
-  await tabs.getByRole('link', { name: 'Shared', exact: true }).click();
-  await expect(page).toHaveURL(/\/chat$/);
-  await expect(page.getByTestId('shared-reminder')).toBeVisible();
+  // Old channel links land on the board.
+  await page.goto(page.url().replace(/\/b\/[^/]+$/, '/team'));
+  await expect(page).toHaveURL(/\/b\/[^/]+$/);
 
   await page.getByRole('button', { name: 'Search workspace' }).click();
   await expect(page.getByTestId('command-palette')).toBeVisible();
@@ -88,10 +81,7 @@ test('the sidebar owns workspace and project destinations while headers retain l
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Northwind launch', exact: true })).toBeVisible();
   await expect(sidebar.getByRole('link', { name: 'Northwind launch', exact: true })).toHaveAttribute('aria-current', 'location');
-  const projectTabs = page.getByRole('navigation', { name: 'Project sections' });
-  await expect(projectTabs.getByRole('link', { name: 'Board', exact: true })).toHaveAttribute('aria-current', 'page');
-  await projectTabs.getByRole('link', { name: 'Shared', exact: true }).click();
-  await expect(page.getByTestId('shared-reminder')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Project sections' })).toHaveCount(0);
   await page.context().close();
 });
 
@@ -110,8 +100,8 @@ test('mobile drawer traps focus, closes on navigation/Escape/backdrop, and hands
   await expect(trigger).toBeFocused();
 
   await trigger.click();
-  await drawer.getByRole('link', { name: 'Shared', exact: true }).click();
-  await expect(page).toHaveURL(/\/chat$/);
+  await drawer.getByTestId('rail-project').first().click();
+  await expect(page).toHaveURL(/\/b\/[^/]+$/);
   await expect(drawer).toHaveCount(0);
   await page.getByRole('button', { name: 'Search workspace' }).click();
   await expect(drawer).toHaveCount(0);
@@ -208,10 +198,9 @@ test('phone project header keeps the name and folds the rest into More', async (
   await expect(header.getByTestId('guests-button')).toBeHidden();
   await header.getByRole('button', { name: /^More project options/ }).click();
   const menu = page.getByRole('menu', { name: 'More project options' });
-  await expect(menu.getByRole('menuitem', { name: 'Board' })).toHaveAttribute('aria-current', 'page');
+  await expect(menu.getByRole('menuitem', { name: 'Board' })).toHaveCount(0);
+  await expect(menu.getByRole('menuitem', { name: 'Shared' })).toHaveCount(0);
   await expect(menu.getByRole('menuitem', { name: 'Open board' })).toHaveCount(0);
   await expect(menu.getByRole('menuitem', { name: 'Edit project' })).toBeVisible();
-  await menu.getByRole('menuitem', { name: 'Shared' }).click();
-  await expect(page).toHaveURL(/\/chat$/);
   await page.context().close();
 });

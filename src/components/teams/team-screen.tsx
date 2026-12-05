@@ -33,8 +33,7 @@ type Write = ReturnType<typeof useTeamWrite>;
 
 /**
  * One team, in tabs kept in the URL (`?tab=`): Overview (a cover, the team's projects and its
- * people), Members (grouped, with Add people and Invite guest), Team chat (not in the API yet, shown
- * as Soon), and Settings (name, archive) for the people who manage the team. The API enforces every
+ * people), Members (grouped, with Add people and Invite guest), and Settings (name, archive) for the people who manage the team. The API enforces every
  * action; the UI only hides what can't work. `section` is the module it opens in: the Teams
  * directory (`/teams`) or Admin console → Teams (`/settings/teams`). Both show the same team; only
  * the tab URLs differ.
@@ -70,9 +69,7 @@ export function TeamScreen({ teamId, section = 'teams' }: { teamId: string; sect
       {archived ? <Badge tone="warning">Archived</Badge> : null}
     </header>
     <nav aria-label="Team sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-border pb-2">
-      {tabs.slice(0, 2).map((item) => <TabLink key={item.id} item={item} href={href(item.id)} current={tab === item.id} />)}
-      <span aria-disabled="true" className="ui-tab shrink-0 cursor-default text-muted-foreground hover:bg-transparent">Team chat<span className="rounded-full bg-subtle px-2 py-0.5 text-caption">Soon</span></span>
-      {tabs.slice(2).map((item) => <TabLink key={item.id} item={item} href={href(item.id)} current={tab === item.id} />)}
+      {tabs.map((item) => <TabLink key={item.id} item={item} href={href(item.id)} current={tab === item.id} />)}
     </nav>
     {archived ? <p className="mb-5 rounded-lg border border-warning-border bg-warning-subtle p-3 text-label text-warning-text">This team is archived. Its people and project shares are paused until it’s restored{canManage ? ' in Settings' : ''}.</p> : null}
     <FormError message={act.error ? errorMessage(act.error) : null} />

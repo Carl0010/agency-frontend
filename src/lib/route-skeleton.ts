@@ -16,7 +16,8 @@ export function routeSkeleton(pathname: string): RouteSkeleton {
   if (first === 'inbox') return 'inbox';
   if (first === 'search') return 'search';
   if (first === 'my-tasks') return 'my-tasks';
-  if (first === 'p' && second) return third === 'chat' || third === 'team' ? 'chat' : 'board';
+  // `/chat` and `/team` now redirect to the board (project chat is hidden for now).
+  if (first === 'p' && second) return 'board';
   if (first === 'import' && second) return 'import-job';
   if (first === 'me' && second === 'notifications') return 'notifications';
   if (first === 'settings') {

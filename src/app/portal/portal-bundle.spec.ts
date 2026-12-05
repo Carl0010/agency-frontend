@@ -68,7 +68,7 @@ describe('AC2 — the /portal layout tree imports no workspace nav, search, sett
   const files = [...graph.keys()].map((f) => relative(SRC, f));
 
   it('has the portal routes we expect', () => {
-    for (const route of ['layout.tsx', 'page.tsx', '[projectId]/layout.tsx', '[projectId]/page.tsx', '[projectId]/chat/page.tsx', '[projectId]/c/[cardId]/page.tsx']) {
+    for (const route of ['layout.tsx', 'page.tsx', '[projectId]/layout.tsx', '[projectId]/page.tsx', '[projectId]/c/[cardId]/page.tsx']) {
       expect(files).toContain(`app/portal/${route}`);
     }
     expect(files.length).toBeGreaterThan(10);

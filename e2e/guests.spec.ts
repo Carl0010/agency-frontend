@@ -75,9 +75,9 @@ test('guest: invite from the guest panel, portal only, no Team channel, no assig
   await call(request, me, 'post', `/workspaces/${project.workspaceId}/projects`, { name: 'Other client retainer',  });
 
   // AC18: member-side labels.
+  // Project chat is hidden for now: the old channel URL lands on the board.
   await owner.goto(`${base}/chat`);
-  await expect(owner.getByTestId('shared-reminder')).toHaveText('Guests can read this. Guests with comment access can post here.');
-  await expect(owner.getByRole('complementary', { name: 'Workspace sidebar' }).getByTestId('internal-badge')).toHaveText('Internal');
+  await expect(owner).toHaveURL(/\/b\/[^/]+$/);
 
   // AC1: invite from the guest panel; guests take no seat.
   await owner.getByTestId('guests-button').click();
@@ -111,12 +111,12 @@ test('guest: invite from the guest panel, portal only, no Team channel, no assig
   await expect(guest.getByTestId('portal-card-detail')).toBeVisible();
   await expect(guest.getByTestId('portal-card-detail')).not.toContainText('E2E Owner');
 
-  // Only two tabs; the Client channel, never the Team channel (AC5 on screen).
-  const tabs = guest.getByRole('navigation', { name: 'Project sections' }).getByRole('link');
-  await expect(tabs).toHaveText(['Board', 'Shared']);
-  await tabs.filter({ hasText: 'Shared' }).click();
-  await expect(guest.getByTestId('message').filter({ hasText: 'first drafts land Friday' })).toBeVisible();
+  // Project chat is hidden for now: no section tabs, no messages, and the old Shared URL lands on the board.
+  await expect(guest.getByRole('navigation', { name: 'Project sections' })).toHaveCount(0);
+  await guest.goto(`/portal/${projectId}/chat`);
+  await expect(guest).toHaveURL(new RegExp(`/portal/${projectId}$`));
   await expect(guest.getByText('Margin on this one is thin')).toHaveCount(0);
+  await expect(guest.getByText('first drafts land Friday')).toHaveCount(0);
 
   // AC13: no switcher with a single grant; the unshared project is not found.
   await expect(guest.getByRole('combobox', { name: 'Switch project' })).toHaveCount(0);

@@ -93,17 +93,12 @@ test('AC26 a brand-new user reaches a board with ≥ 6 real cards in under 3 min
   // AC24: the template's named lists, with descriptions and checklists on the cards.
   await expect(page.getByRole('region', { name: 'List Monday · Map' })).toBeVisible();
 
-  // AC25: a 3-step tour on the new board, never shown twice.
+  // AC25: a 2-step tour (the Shared channel step left with project chat) on the new board, never shown twice.
   const mark = page.getByTestId('coach-mark');
-  await expect(mark).toContainText('Step 1 of 3');
+  await expect(mark).toContainText('Step 1 of 2');
   await expect(mark).toContainText('Add a card');
   await mark.getByRole('button', { name: 'Next' }).click();
   await expect(mark).toContainText('Open a card');
-  // Chat moved to navigation; the final step must still have a mobile anchor.
-  await page.setViewportSize({ width: 390, height: 844 });
-  await mark.getByRole('button', { name: 'Next' }).click();
-  await expect(mark).toContainText('Open the shared channel');
-  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible();
   await mark.getByRole('button', { name: 'Done' }).click();
   await expect(mark).toHaveCount(0);
   await page.reload();

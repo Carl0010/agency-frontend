@@ -27,7 +27,8 @@ const permissionRequests = (page: Page) => page.evaluate(() => (window as unknow
 const composer = (page: Page, channel: string) => page.getByLabel(`Message ${channel}`);
 const message = (page: Page, text: string | RegExp) => page.getByTestId('message').filter({ hasText: text });
 
-test('chat: post, live second session, edit, thread, delete', async ({ browser }) => {
+// Project chat is hidden from the web for now (Slack-style integration later); `/chat` and `/team` redirect to the board.
+test.skip('chat: post, live second session, edit, thread, delete', async ({ browser }) => {
   const { page: a, account } = await signupToBoard(browser);
   const base = account.boardUrl.replace(/\/b\/[^/]+$/, '');
 
@@ -130,7 +131,8 @@ test('push permission is only requested from the explainer, on a second session 
   expect(await permissionRequests(second)).toBe(1);
 });
 
-test('⌘K palette: debounced search, ↵ navigates to the message, ⌘↵ opens a new tab (AC26)', async ({ browser }) => {
+// Opens a channel message, which is hidden for now.
+test.skip('⌘K palette: debounced search, ↵ navigates to the message, ⌘↵ opens a new tab (AC26)', async ({ browser }) => {
   const { page, account } = await signupToBoard(browser);
   const base = account.boardUrl.replace(/\/b\/[^/]+$/, '');
   await page.goto(`${base}/team`);

@@ -14,15 +14,11 @@ import { Icon, type IconName } from '@/components/icon';
 import { SetupChip } from '@/components/onboarding/setup-chip';
 import { TrialPill } from '@/components/billing/billing-notices';
 import { Button } from '@/components/ui';
-import type { Channel, Project, Team } from '@/lib/types';
+import type { Project, Team } from '@/lib/types';
 import { orderByRecent, useRecentProjects } from '@/lib/recent-projects';
 import { useWorkspace } from '@/lib/workspace';
 import { AccountMenu } from '@/components/account-menu';
 import { isMyTasksPath, MODULE_LABELS, MY_TASKS_PATH, PERSONAL_SETTINGS_PATH, TEAMS_PATH, type WorkspaceModule } from './workspace-modules';
-
-function UnreadDot({ label }: { label: string }) {
-  return <span role="img" aria-label={label} data-testid="unread-dot" className="inline-block size-2 shrink-0 rounded-full bg-primary" />;
-}
 
 export interface SidebarData {
   projects: Project[];
@@ -31,7 +27,6 @@ export interface SidebarData {
   pending: boolean;
   error: string | null;
   retry: () => void;
-  channels: Channel[];
 }
 
 /** Module destinations, project management and account controls; board actions stay with the board. */
@@ -110,7 +105,7 @@ export function WorkspaceSidebar({ data, projectId, activeModule, onNavigate, on
 
 /**
  * The Projects module, like Asana's: My tasks, then your starred projects, then the rest by when you last opened
- * them in this browser. Only projects; a project's board and channels are tabs in its own header.
+ * them in this browser. Only projects; a project's board opens from its row.
  */
 function ProjectsNav({ data, projectId, base, pathname, onNavigate, onAdd }: { data: SidebarData; projectId?: string; base: string; pathname: string; onNavigate?: () => void; onAdd: () => void }) {
   const ws = useWorkspace();
@@ -128,19 +123,19 @@ function ProjectsNav({ data, projectId, base, pathname, onNavigate, onAdd }: { d
     {data.pending ? <NavRowsSkeleton label="Loading projects" count={5} /> : null}
     {data.error ? <div role="alert" className="space-y-2 rounded-md border border-danger-border bg-danger-subtle p-2.5 text-caption text-danger-text"><p>{data.error}</p><Button variant="secondary" size="sm" onClick={data.retry}>Try again</Button></div> : null}
     {!data.pending && !data.error && data.projects.length === 0 && data.starred.length === 0 ? <p className="px-2.5 text-caption text-muted-foreground">Projects shared with you will appear here.</p> : null}
-    {data.starred.length ? <section aria-label="Starred"><h3 className={heading}>Starred</h3><ul className="space-y-0.5">{data.starred.map((project) => <SidebarProject key={project.id} project={project} data={data} currentId={projectId} showClosed onNavigate={onNavigate} />)}</ul></section> : null}
-    {rest.length ? <section aria-label="Recent"><h3 className={heading}>Recent</h3><ul className="space-y-0.5">{rest.map((project) => <SidebarProject key={project.id} project={project} data={data} currentId={projectId} onNavigate={onNavigate} />)}</ul></section> : null}
+    {data.starred.length ? <section aria-label="Starred"><h3 className={heading}>Starred</h3><ul className="space-y-0.5">{data.starred.map((project) => <SidebarProject key={project.id} project={project} currentId={projectId} showClosed onNavigate={onNavigate} />)}</ul></section> : null}
+    {rest.length ? <section aria-label="Recent"><h3 className={heading}>Recent</h3><ul className="space-y-0.5">{rest.map((project) => <SidebarProject key={project.id} project={project} currentId={projectId} onNavigate={onNavigate} />)}</ul></section> : null}
   </nav>;
 }
 
-function SidebarProject({ project, data, currentId, showClosed = false, onNavigate }: { project: Project; data: SidebarData; currentId?: string; showClosed?: boolean; onNavigate?: () => void }) {
+function SidebarProject({ project, currentId, showClosed = false, onNavigate }: { project: Project; currentId?: string; showClosed?: boolean; onNavigate?: () => void }) {
   const status = projectStatus(project.status).value;
   // In progress is the norm; mark the other open statuses, and closed ones where they can appear (Starred).
   const marked = status !== 'in_progress' && (showClosed || OPEN_STATUSES.includes(status));
   const ws = useWorkspace();
   const current = project.id === currentId;
   return <li>
-    <div className="flex items-center gap-1"><Link href={`/w/${ws.id}/p/${project.id}/b/${project.defaultBoardId}`} onClick={onNavigate} aria-current={current ? 'location' : undefined} data-testid="rail-project" className={`ui-nav-link tap min-w-0 flex-1 ${current ? 'bg-subtle font-medium text-foreground' : ''}`}><ProjectIcon project={project} /><span className="min-w-0 flex-1 truncate">{project.name}</span>{marked ? <ProjectStatusPill project={project} className="px-1.5" /> : null}{data.channels.some((channel) => channel.projectId === project.id && channel.unreadCount > 0) ? <UnreadDot label={`Unread messages in ${project.name}`} /> : null}</Link><ProjectMenu project={project} /></div>
+    <div className="flex items-center gap-1"><Link href={`/w/${ws.id}/p/${project.id}/b/${project.defaultBoardId}`} onClick={onNavigate} aria-current={current ? 'location' : undefined} data-testid="rail-project" className={`ui-nav-link tap min-w-0 flex-1 ${current ? 'bg-subtle font-medium text-foreground' : ''}`}><ProjectIcon project={project} /><span className="min-w-0 flex-1 truncate">{project.name}</span>{marked ? <ProjectStatusPill project={project} className="px-1.5" /> : null}</Link><ProjectMenu project={project} /></div>
   </li>;
 }
 
