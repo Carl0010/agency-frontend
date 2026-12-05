@@ -8,8 +8,7 @@ import { useSession } from '@/lib/session';
 import type { User } from '@/lib/types';
 
 /**
- * The 3-step coach-mark tour (§3.5, AC25): add a card, open a card, open the
- * shared channel. It points at `[data-tour=…]` anchors on whatever screen is
+ * The 2-step coach-mark tour (§3.5, AC25): add a card, then open a card. It points at `[data-tour=…]` anchors on whatever screen is
  * up; on the project list (where an invited member lands, AC27) it first
  * points at a project. Non-modal, so it never blocks the board. Finishing or
  * skipping persists on the user — it is never shown twice.
@@ -19,15 +18,14 @@ interface TourStep {
   anchor: string;
   title: string;
   body: string;
-  /** Counted in "n of 3"; the project-list lead-in is not. */
+  /** Counted in "n of 2"; the project-list lead-in is not. */
   counted: boolean;
 }
 
 export const TOUR_STEPS: TourStep[] = [
-  { anchor: 'project', title: 'Open a project', body: 'Projects have boards, a Shared channel for guests, and an internal channel for workspace members.', counted: false },
+  { anchor: 'project', title: 'Open a project', body: 'Each project has a board where the work moves from list to list.', counted: false },
   { anchor: 'add-card', title: 'Add a card', body: 'Cards are the work: a deliverable, a task, a round of feedback.', counted: true },
   { anchor: 'card', title: 'Open a card', body: 'Details, checklists, files and the comment thread live inside.', counted: true },
-  { anchor: 'shared-channel', title: 'Open the shared channel', body: 'Choose Shared at the top of your project. Guests only see what you share.', counted: true },
 ];
 
 const PROGRESS_KEY = 'agency:tourStep';
@@ -51,7 +49,7 @@ interface Placement {
 function locate(from: number): Placement | null {
   for (let i = from; i < TOUR_STEPS.length; i++) {
     // Desktop and drawer anchors can coexist; use the visible one. On mobile,
-    // the navigation opener introduces Chat before the drawer is opened.
+    // the navigation opener introduces a project before the drawer is opened.
     const el = Array.from(document.querySelectorAll<HTMLElement>(`[data-tour="${TOUR_STEPS[i]!.anchor}"]`)).find((anchor) => {
       const rect = anchor.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;

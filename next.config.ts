@@ -16,9 +16,17 @@ const config: NextConfig = {
   poweredByHeader: false,
   // A self-contained server (.next/standalone) for the Docker image; `next start` still works.
   output: 'standalone',
-  // My work became My tasks (D-034): old links and bookmarks still land.
   async redirects() {
-    return [{ source: '/w/:workspaceId/my-work/:path*', destination: '/w/:workspaceId/my-tasks/:path*', permanent: true }];
+    return [
+      // My work became My tasks (D-034): old links and bookmarks still land.
+      { source: '/w/:workspaceId/my-work/:path*', destination: '/w/:workspaceId/my-tasks/:path*', permanent: true },
+      // Project chat (the Shared and Team channels) is hidden for now; a Slack-style integration
+      // comes later. Old channel links land on the project, which opens its board. Temporary, so
+      // the channels can come back (restore the route pages and project-tabs.tsx from git history).
+      { source: '/w/:workspaceId/p/:projectId/chat', destination: '/w/:workspaceId/p/:projectId', permanent: false },
+      { source: '/w/:workspaceId/p/:projectId/team', destination: '/w/:workspaceId/p/:projectId', permanent: false },
+      { source: '/portal/:projectId/chat', destination: '/portal/:projectId', permanent: false },
+    ];
   },
   async rewrites() {
     return [{ source: '/api/v1/:path*', destination: `${apiOrigin}/api/v1/:path*` }];

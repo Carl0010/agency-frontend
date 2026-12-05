@@ -28,7 +28,7 @@ export function GuestPanel({ projectId, canManage }: { projectId: string; canMan
   });
   return <section data-testid="guest-panel" aria-label="Project guests" className="space-y-3 border-t border-border pt-4">
     <h3 className="font-semibold">Guests</h3>
-    <p className="text-label text-muted-foreground">Guests see the board and Shared channel, without assignees or the internal channel. Guests never use a seat. Guests in shared teams are managed from that team.</p>
+    <p className="text-label text-muted-foreground">Guests see the board, without assignees. Guests never use a seat. Guests in shared teams are managed from that team.</p>
     <FormError message={guests.error ? errorMessage(guests.error) : act.error ? errorMessage(act.error) : null} />
     {guests.error ? <Button variant="secondary" onClick={() => void guests.refetch()}>Retry guests</Button> : null}
     {guests.isPending ? <PeopleRowsSkeleton label="Loading guests" count={2} email /> : null}

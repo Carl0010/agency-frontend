@@ -41,7 +41,8 @@ For navigation changes also read [sidebar responsibilities](docs/NAVIGATION.md).
   never the board's project, and send `?project=` on card requests from a project
   screen (`src/lib/cards.ts`). See "Cards in several projects" in BOARD_VIEWS.md.
 - Use Shared (`kind: 'shared'`, `surface=shared`), `fromGuest`, and guest. Never
-  send the removed `clientName` field. `/chat` and `/team` URLs remain stable.
+  send the removed `clientName` field. The Shared and Team channel tabs are hidden for now
+  (chat will come from a Slack-style integration): `/chat` and `/team` redirect to the board.
 - Handle project `404 not_found` as no access. Access-change events clear stale
   project content; reconnects refetch while preserving unrelated drafts. New
   grants require fresh reads; the API only guarantees narrowing events.

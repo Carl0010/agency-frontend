@@ -4,7 +4,7 @@ import { PortalRouteSkeleton } from '@/components/portal/portal-route-skeleton';
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useParams, usePathname, useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { AccountMenu } from '@/components/account-menu';
 import { Button, GuestChip, Select } from '@/components/ui';
@@ -16,12 +16,11 @@ import { WorkspaceContext } from '@/lib/workspace';
 
 /**
  * Guest view header (§3.6): the agency's name, the project, a `Guest` chip
- * with the access level, a switcher listing only granted projects (AC13),
- * and exactly two tabs — Board and Shared.
+ * with the access level and a switcher listing only granted projects (AC13).
+ * The board is the only view; the Shared channel is hidden for now.
  */
 export default function PortalProjectLayout({ children }: { children: ReactNode }) {
   const { projectId } = useParams<{ projectId: string }>();
-  const pathname = usePathname();
   const router = useRouter();
   const projects = useQuery({ queryKey: portalProjectsKey, queryFn: () => api.get<Page<PortalProject>>('/portal/projects') });
   const project = projects.data?.data.find((p) => p.id === projectId.toLowerCase());
@@ -47,11 +46,6 @@ export default function PortalProjectLayout({ children }: { children: ReactNode 
   }
   if (ws.isPending || !ws.data) return <PortalRouteSkeleton />;
 
-  const base = `/portal/${project.id}`;
-  const tabs = [
-    { href: base, label: 'Board', current: pathname === base || pathname.startsWith(`${base}/c/`) },
-    { href: `${base}/chat`, label: 'Shared', current: pathname.startsWith(`${base}/chat`) },
-  ];
   const others = projects.data?.data ?? [];
 
   return (
@@ -85,18 +79,6 @@ export default function PortalProjectLayout({ children }: { children: ReactNode 
                 />
               </label>
             ) : null}
-            <nav className="flex gap-1 text-sm" aria-label="Project sections">
-              {tabs.map((t) => (
-                <Link
-                  key={t.href}
-                  href={t.href}
-                  aria-current={t.current ? 'page' : undefined}
-                  className={`tap flex items-center rounded px-2 ${t.current ? 'bg-subtle font-medium' : 'text-secondary-foreground hover:bg-background'}`}
-                >
-                  {t.label}
-                </Link>
-              ))}
-            </nav>
             <div className="ml-auto flex items-center gap-2">
               <AccountMenu variant="avatar" />
             </div>

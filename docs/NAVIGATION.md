@@ -19,20 +19,20 @@ The guest portal keeps its separate navigation and imports none of this shell.
 | Admin console sidebar | Manage the organization | Organization: Members, Teams (create, archive), owner-only Billing |
 | Your settings sidebar | The person's own settings | Notifications, Appearance; Profile and Language shown as "Soon" ([handoff](handoffs/PERSONAL_SETTINGS.md)) |
 | Sidebar footer | Resume setup, understand trial status, account actions | Setup progress, trial link, and the account menu: user identity/role opening Your settings and Log out |
-| Project/page header | Describe and act on the current view | Project title, Board/Shared/internal Team tabs, sharing, collaborators, archive; page-specific primary actions |
+| Project/page header | Describe and act on the current view | Project title, sharing, collaborators, archive; page-specific primary actions |
 | Content toolbars | Manipulate the current content | Kanban/List presentation, card filters, list selection, message/thread controls |
 | Persistent content banners | Show urgent state and recovery actions | Read-only/payment warnings and exports; push permission explanation |
 
 The module rail is global navigation. The neighboring sidebar shows only the
 selected module's destinations. Do not duplicate all workspace settings inside
-the Projects sidebar or nest Board/Shared/Team under projects in the sidebar; those are tabs in the project header. Page actions
+the Projects sidebar or nest project sections under projects in the sidebar. Page actions
 remain local: card creation, dragging, message composition, sharing and
 destructive operations belong beside the content they affect.
 
 ## Module destinations
 
-- **Projects** opens the projects overview. Project boards, cards, Shared channel,
-  internal Team, import and global search results belong to this module.
+- **Projects** opens the projects overview. Project boards, cards, import and global
+  search results belong to this module.
 - **Inbox** opens workspace activity, retaining its live unread badge across
   all member screens. Its notification preferences link opens Your settings.
 - **Teams** (`/teams`, `/teams/:teamId`) shows teams only: a directory of the workspace's
@@ -81,16 +81,15 @@ and browser history. It is not a second copy of router state or server data.
 
 The selected module uses `aria-current="location"` in the rail. Use
 `aria-current="page"` for the selected destination in the contextual sidebar. The current project
-uses `aria-current="location"` in the sidebar. The project header tabs mark the
-current section with `aria-current="page"`; card routes and additional boards keep
-Board selected. The Team tab keeps its lock icon and an **Internal** label for screen readers.
+uses `aria-current="location"` in the sidebar.
 
-Project and channel unread dots are live. `WorkspaceShell` owns one
-`useWorkspaceChannels` subscription and passes data into both navigation
-presentations. Do not mount that mutating event subscription separately in
-desktop/mobile lists, which would double-count incoming activity.
-Creating a project and finishing an import invalidate both project and channel
-queries, so the persistent sidebar discovers new destinations without a reload.
+Project chat is hidden for now (Dec 2026): the Shared and internal Team channel tabs, their
+phone More menu entries, the sidebar's unread-message dots and the portal's Shared tab are gone,
+and `/chat` and `/team` (and `/portal/:id/chat`) redirect to the board (temporary redirects in
+`next.config.ts`). Chat will come from a
+Slack-style integration instead. The channel components (`components/chat/`, `lib/chat.ts`,
+`lib/unread.ts`) and the API stay, so the tabs can return by restoring `project-tabs.tsx` and the three channel
+route pages from git history and dropping those redirects.
 
 ## Card inspector
 
@@ -219,8 +218,7 @@ a person card (avatar, name, email; nothing else) plus their names. Both stay in
 `?people=`). A team page has tabs kept in the URL (`?tab=`): Overview (a cover with the team's mark,
 its Projects from `GET /workspaces/:id/projects?team=` with share/unshare for projects the viewer
 administers, and a Members card), Members (people grouped as team admins, members and guests, with
-emails and the Add people and Invite guest dialogs), Team chat (shown as Soon: no team channel in the
-API yet) and Settings (rename, archive/restore; team and workspace admins only). The old
+emails and the Add people and Invite guest dialogs), and Settings (rename, archive/restore; team and workspace admins only). The old
 `?tab=projects` lands on Overview. See [the lists handoff](handoffs/TEAMS_AND_PROJECTS_LISTS.md).
 The API
 remains authoritative for access and billing gates. People pickers use the scoped

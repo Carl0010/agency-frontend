@@ -6,7 +6,6 @@ import { useQuery } from '@tanstack/react-query';
 import { ProjectActions } from '@/components/project-chrome';
 import { ProjectIcon } from '@/components/projects/project-icon';
 import { ProjectHeaderMore } from '@/components/projects/project-header-more';
-import { ProjectTabs } from '@/components/projects/project-tabs';
 import { api } from '@/lib/api';
 import type { ChannelKind, Project } from '@/lib/types';
 import { useWorkspace } from '@/lib/workspace';
@@ -28,10 +27,8 @@ export function ChannelScreen({ projectId, kind }: { projectId: string; kind: Ch
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
             <ProjectIcon project={project.data} />
             <h1 className="min-w-0 truncate text-body-lg font-semibold leading-6 sm:text-lg">{project.data.name}</h1>
-            <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-border sm:block" />
-            <span className="hidden sm:contents"><ProjectTabs project={project.data} /></span>
           </div>
-          {/* Phones keep just the name; the sections and Share are in More. */}
+          {/* Phones keep just the name; Share is in More. */}
           <span className="hidden sm:contents"><ProjectActions projectId={projectId} /></span>
           <ProjectHeaderMore project={project.data} />
         </div>
