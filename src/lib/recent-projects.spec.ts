@@ -1,17 +1,17 @@
-import { orderByRecent, pushRecent, RECENT_LIMIT } from './recent-projects';
+import { moveToFront, RECENT_LIMIT } from './recent-projects';
 
 describe('recent projects', () => {
-  it('moves the opened project to the front without repeats and keeps a short list', () => {
-    expect(pushRecent(['a', 'b', 'c'], 'b')).toEqual(['b', 'a', 'c']);
-    expect(pushRecent([], 'a')).toEqual(['a']);
-    const many = Array.from({ length: RECENT_LIMIT }, (_, i) => `p${i}`);
-    expect(pushRecent(many, 'new')).toHaveLength(RECENT_LIMIT);
-    expect(pushRecent(many, 'new')[0]).toBe('new');
+  it('moves the opened project to the front without repeats and keeps at most the limit', () => {
+    const projects = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+    expect(moveToFront(projects, 'b').map((p) => p.id)).toEqual(['b', 'a', 'c']);
+    expect(moveToFront(projects, 'a').map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(moveToFront(projects, 'unknown').map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    const many = Array.from({ length: RECENT_LIMIT + 3 }, (_, i) => ({ id: `p${i}` }));
+    expect(moveToFront(many, `p${RECENT_LIMIT + 2}`)).toHaveLength(RECENT_LIMIT);
+    expect(moveToFront(many, `p${RECENT_LIMIT + 2}`)[0]?.id).toBe(`p${RECENT_LIMIT + 2}`);
   });
 
-  it('orders projects by when they were opened, the rest after them in their own order', () => {
-    const projects = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
-    expect(orderByRecent(projects, ['c', 'a']).map((p) => p.id)).toEqual(['c', 'a', 'b', 'd']);
-    expect(orderByRecent(projects, ['gone']).map((p) => p.id)).toEqual(['a', 'b', 'c', 'd']);
+  it('shows ten at most', () => {
+    expect(RECENT_LIMIT).toBe(10);
   });
 });
